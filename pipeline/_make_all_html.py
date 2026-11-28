@@ -29,12 +29,13 @@ VENUES_CFG = [
     {'label': 'iSpaRo',  'id': 'isparo', 'color': '#5e548e', 'since': 2024},
     {'label': 'SSRR',    'id': 'ssrr',   'color': '#00695c', 'since': 2004},
     {'label': 'Autonomous Robots', 'id': 'auro', 'color': '#7851a9', 'since': 1994},
+    {'label': 'Robotics and Autonomous Systems', 'id': 'ras', 'color': '#036b92', 'since': 1988},
 ]
 
 # Dedup priority: when one paper is cross-listed (RA-L→ICRA, etc.) we keep
 # the JOURNAL version as the primary venue. Order MUST match step3_excel.py
 # so summary cards / by_year totals stay consistent across pages.
-_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR']
+_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'Robotics and Autonomous Systems', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR']
 VENUE_PRIORITY = {v: i for i, v in enumerate(_DEDUP_ORDER)}
 VENUE_LABELS   = [v['label'] for v in VENUES_CFG]
 VENUE_COLORS   = {v['label']: v['color'] for v in VENUES_CFG}
@@ -58,9 +59,9 @@ _dblp_suffix = re.compile(r'\s+\d{4}$')
 def _clean_authors(s):
     return '; '.join(_dblp_suffix.sub('', a.strip()) for a in html.unescape(str(s)).split(';') if a.strip())
 slim['authors'] = slim['authors'].fillna('').astype(str).map(_clean_authors).str[:300]
-# Preserve full AuRo bylines for author search, including multi-institution teams.
-auro_rows = slim['venue'].eq('Autonomous Robots')
-slim.loc[auro_rows, 'authors'] = df.loc[auro_rows, 'authors'].map(_clean_authors)
+# Preserve full journal catalog bylines for author search, including multi-institution teams.
+catalog_rows = slim['venue'].isin(['Autonomous Robots', 'Robotics and Autonomous Systems'])
+slim.loc[catalog_rows, 'authors'] = df.loc[catalog_rows, 'authors'].map(_clean_authors)
 # Preserve complete verified programme author lists for exact-name search.
 _programme_rows = programme_mask(slim)
 slim.loc[_programme_rows, 'authors'] = slim.loc[_programme_rows, 'ee'].map(lambda url: _clean_authors(BY_URL[url]['authors']))
@@ -101,7 +102,7 @@ def _page_count(p):
 PAGE_CAP_DEFAULT = 50
 PAGE_CAP_OVERRIDES = {'IJRR': 100, 'T-RO': 100}
 def _clean_page_count(p, venue):
-    if venue == 'Autonomous Robots':
+    if venue in ('Autonomous Robots', 'Robotics and Autonomous Systems'):
         # Discrete article numbers cannot establish the length; explicit ranges can.
         return _page_count(p) if _pg_range.fullmatch(str(p)) else 0
     n = _page_count(p)
@@ -115,7 +116,7 @@ slim['pages_n'] = [
 # A physical count from the publisher takes precedence over indexed pagination.
 if 'page_count' in df:
     measured = pd.to_numeric(df['page_count'], errors='coerce')
-    verified = auro_rows & measured.gt(0) & measured.mod(1).eq(0)
+    verified = catalog_rows & measured.gt(0) & measured.mod(1).eq(0)
     slim.loc[verified, 'pages_n'] = measured.loc[verified].astype(int)
 
 before = len(slim)
@@ -163,7 +164,7 @@ pool = pool.drop_duplicates(subset=['_tn', 'year', 'venue'], keep='first').drop(
 slim = pd.concat([pool, keep], ignore_index=True).drop(columns=['_tn'])
 print(f"제목+연도 dedup (within-venue): {before} → {len(slim)} ({before - len(slim)}건 병합)")
 
-_JOURNALS = {'RA-L', 'T-RO', 'IJRR', 'RAM', 'Sci-Rob', 'SoRo', 'T-Mech', 'T-FR', 'RA-P', 'T-ASE', 'Autonomous Robots'}
+_JOURNALS = {'RA-L', 'T-RO', 'IJRR', 'RAM', 'Sci-Rob', 'SoRo', 'T-Mech', 'T-FR', 'RA-P', 'T-ASE', 'Autonomous Robots', 'Robotics and Autonomous Systems'}
 arr = [[r['venue'], r['year'], r['title'], r['authors'], r['cited_by_count'], r['doi'], r['venues_all'], int(r['pages_n']), BY_URL.get(r['ee'], {}).get('explorer_url', ''), bool((r['ee'] in BY_URL or r['venue'] in _JOURNALS or (r['venue'] == 'ICRA' and r['year'] == 2026)) and r['citation_unknown'])]
        for r in slim.to_dict('records')]
 
@@ -280,7 +281,7 @@ __CARD_BORDER_CSS__
   th .arrow { font-size: 10px; color: #1f77b4; margin-left: 4px; }
 
   col.col-rank { width: 52px; }
-  col.col-venue { width: 144px; }
+  col.col-venue { width: 210px; }
   col.col-year { width: 56px; }
   col.col-pages { width: 64px; }
   col.col-cites { width: 72px; }
@@ -1272,7 +1273,7 @@ function renderWordCloud() {
       rotationSteps: 2,
       backgroundColor: '#fff',
       drawOutOfBound: false,
-      shrinkToFit: true,
+      shrinkToFit: false,
       click: (item) => addTitleFilterWord(item[0]),
     });
   }
@@ -1644,12 +1645,13 @@ syncURL();
 
 // --- Abstract tooltip on title hover (OpenAlex on-demand, cached) ---
 const abstractCache = new Map();
-let auroAbstracts;
-function loadAuroAbstracts() {
-  if (!auroAbstracts) {
-    auroAbstracts = fetch('pipeline/publisher_raw/auro.json')
+const journalCatalogs = {'Autonomous Robots': 'auro', 'Robotics and Autonomous Systems': 'ras'};
+const journalAbstractLoads = new Map();
+function loadJournalAbstracts(key) {
+  if (!journalAbstractLoads.has(key)) {
+    const loading = fetch(`pipeline/publisher_raw/${key}.json`)
       .then(response => {
-        if (!response.ok) throw new Error('AuRo metadata unavailable');
+        if (!response.ok) throw new Error('Journal metadata unavailable');
         return response.json();
       })
       .then(papers => {
@@ -1658,9 +1660,10 @@ function loadAuroAbstracts() {
           if (abstract) abstractCache.set(paper.doi, abstract);
         }
       })
-      .catch(() => { auroAbstracts = null; });
+      .catch(() => journalAbstractLoads.delete(key));
+    journalAbstractLoads.set(key, loading);
   }
-  return auroAbstracts;
+  return journalAbstractLoads.get(key);
 }
 const tooltip = document.createElement('div');
 tooltip.id = 'abstract-tooltip';
@@ -1721,8 +1724,9 @@ function handleEnter(a) {
 
   hoverTimer = setTimeout(async () => {
     if (hoverDoi !== doi) return;
-    if (a.dataset.venue === 'Autonomous Robots' && !abstractCache.has(doi)) {
-      await loadAuroAbstracts();
+    const catalog = journalCatalogs[a.dataset.venue];
+    if (catalog && !abstractCache.has(doi)) {
+      await loadJournalAbstracts(catalog);
       if (hoverDoi !== doi) return;
     }
     if (abstractCache.has(doi)) { renderAbstract(abstractCache.get(doi), rect); return; }

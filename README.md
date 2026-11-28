@@ -1,7 +1,7 @@
 # RoboPaper Atlas
 
-**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR · Autonomous Robots)을 한 곳에 모은 인터랙티브 아틀라스.**
-DBLP + Crossref + OpenAlex + Semantic Scholar로 101,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
+**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR · Autonomous Robots · Robotics and Autonomous Systems)을 한 곳에 모은 인터랙티브 아틀라스.**
+DBLP + Crossref + OpenAlex + Semantic Scholar로 105,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
 중복 제거하고, 바로 탐색·정렬·필터할 수 있는 웹 페이지와 엑셀로 정리합니다.
 
 🔗 **Live demo**: https://gisbi-kim.github.io/robopaper-atlas/
@@ -27,14 +27,15 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 101,000+ 편의 제목·저자�
 | iSpaRo | Crossref IEEE proceedings | 2024 | 154 |
 | SSRR | Crossref + supplied 2026 programme | 2004 | 939 |
 | Autonomous Robots | Springer 논문 목록 + Crossref ISSN `0929-5593` | 1994 | 1,611 |
-| **합계** | | 1984 ~ 2026 | **101,367** |
+| Robotics and Autonomous Systems | Elsevier / Crossref ISSN `0921-8890` | 1988 | 4,525 |
+| **합계** | | 1984 ~ 2026 | **105,892** |
 
 DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 병합 (예: RA-L 논문이 ICRA에서 발표된 경우 1개 엔트리).
 
 ## 무엇을 할 수 있나
 
 ### 🔍 [Full Explorer](explorer.html)
-101,000+편 전체 탐색기. 한 페이지에서:
+105,000+편 전체 탐색기. 한 페이지에서:
 - **연도 범위** / **venue** / **최소 인용수** / **제목·저자 검색** 복합 필터
 - 모든 컬럼(venue, year, cites 등) **클릭 정렬**
 - 페이지당 50 ~ 10,000 선택 가능한 페이지네이션
@@ -160,7 +161,7 @@ python _make_coauthor_network.py  # coauthor_network.html — 공저자 그래�
 
 | 컬럼 | 출처 | 설명 |
 |---|---|---|
-| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots (primary, 우선순위 규칙 적용 후) |
+| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots / Robotics and Autonomous Systems (primary, 우선순위 규칙 적용 후) |
 | `venues_all` | dedup | 같은 논문이 등장했던 모든 venue (쉼표 구분) |
 | `year` | DBLP | 발표/발간 연도 |
 | `title` | DBLP | 논문 제목 (HTML 엔티티 디코딩 후) |
@@ -297,3 +298,11 @@ source explorer filtered by exact title; these are programme links, not full tex
 서지 목록을 갱신하려면 PDF 쪽수 확인용 PyMuPDF(`pip install pymupdf`)를 설치하고 `pipeline`에서 `python refresh_auro.py`를 실행합니다. [저널 스냅샷](pipeline/publisher_raw/auro.json)은 다음 Step 2 보강과 전체 빌드에 사용됩니다.
 
 2026-11-29에 Springer 출판본 PDF와 공식 페이지 범위로 쪽수가 비어 있던 120편을 보완했습니다. Explorer에서 Autonomous Robots 1,611편 모두의 쪽수를 확인할 수 있습니다. 보완한 논문의 쪽수와 출처 링크는 저널 스냅샷의 `page_count`와 `page_count_source` 필드에 기록합니다.
+
+## Robotics and Autonomous Systems 추가 (2026-11-29)
+
+[Full Explorer에서 저널 보기](explorer.html?v=ras&sort=year-desc). 현 저널명과 ISSN `0921-8890`으로 등록된 1988~2026년 논문 4,525편을 수록했습니다. 2017년부터는 2,137편입니다. Crossref에 등록된 Elsevier 서지에서 편집 자료와 정정 공지를 걸러내고 동일한 출판사 논문 식별자(PII)를 가진 중복 기록을 병합했습니다. 제목이 같은 별개의 논문은 부제와 페이지 범위로 구분했습니다.
+
+정규 페이지 범위, 출판본 PDF 또는 기관 저장소 서지로 3,000편의 쪽수를 확인했습니다. 1,525편의 쪽수는 아직 미확인입니다. 여섯 자리 논문 번호는 별도 필드에 보관합니다. 인용수는 DOI로 매칭한 Semantic Scholar와 OpenAlex에서 4,523편을 확인했습니다.
+
+`pipeline`에서 `python refresh_ras.py --through-year 2026`을 실행하면 [저널 스냅샷](pipeline/publisher_raw/ras.json)을 갱신할 수 있습니다. 스냅샷은 Step 2 보강과 이후 전체 빌드에서 사용됩니다. 이번 배포 대상은 Full Explorer입니다.

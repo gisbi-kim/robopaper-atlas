@@ -485,15 +485,17 @@ def main():
 
     with open(INPUT, encoding="utf-8") as f:
         papers = json.load(f)
-    # Include the versioned AuRo catalog even when rebuilding from an older DBLP cache.
-    auro_path = Path(__file__).parent / "publisher_raw/auro.json"
-    auro = {p["doi"]: p for p in json.loads(auro_path.read_text(encoding="utf-8"))}
+    # Include the journal snapshots when rebuilding from an older DBLP cache.
+    catalogs = {}
+    for name in ('auro', 'ras'):
+        path = Path(__file__).parent / 'publisher_raw' / f'{name}.json'
+        for record in json.loads(path.read_text(encoding='utf-8')):
+            catalogs[(record['venue'], record['doi'])] = record
     for paper in papers:
-        if paper["venue"] == "Autonomous Robots":
-            source = auro.pop(_norm_doi(paper.get("doi")), None)
-            if source:
-                paper.update(source)
-    papers.extend(auro.values())
+        source = catalogs.pop((paper['venue'], _norm_doi(paper.get('doi'))), None)
+        if source:
+            paper.update(source)
+    papers.extend(catalogs.values())
     enriched = load_checkpoint()
     doi_less = load_doi_less_checkpoint()
     if not enriched:
