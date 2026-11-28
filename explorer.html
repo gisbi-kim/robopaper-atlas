@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR Paper Explorer</title>
+<title>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots Paper Explorer</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
 <style>
@@ -51,6 +51,7 @@
   .card.v-corl { border-top: 3px solid #880e4f; }
   .card.v-isparo { border-top: 3px solid #5e548e; }
   .card.v-ssrr { border-top: 3px solid #00695c; }
+  .card.v-auro { border-top: 3px solid #7851a9; }
 
   .controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   .controls label { font-size: 13px; color: #555; display: inline-flex; align-items: center; gap: 6px; }
@@ -97,6 +98,7 @@
   .venue-CORL { color: #880e4f; font-weight: 600; }
   .venue-ISPARO { color: #5e548e; font-weight: 600; }
   .venue-SSRR { color: #00695c; font-weight: 600; }
+  .venue-AUTONOMOUSROBOTS { color: #7851a9; font-weight: 600; }
   .venue-also { color: #888; font-weight: 400; font-size: 10px; }
   td.authors { color: #555; font-size: 11px; white-space: nowrap; }
   .author-click { cursor: pointer; }
@@ -147,14 +149,14 @@
 <body>
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
-<h1>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR Paper Explorer</h1>
+<h1>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots Paper Explorer</h1>
 <div style="font-size:12px;color:#6b7280;margin:6px 0">T-RO / CoRL / IJRR citations refreshed 2026-10-17: 7,407 records; unmatched records retain earlier counts or N/A. <a href="pipeline/trio_citations_2026-10-17.json" target="_blank" rel="noopener">Refresh details</a></div>
 <div style="font-size:12px;color:#6b7280;margin:6px 0">RSS citations refreshed 2026-10-17: 1,627 / 1,682 records (Semantic Scholar + OpenAlex fallback); 55 retain earlier counts. <a href="pipeline/rss_citations_2026-10-17.json" target="_blank" rel="noopener">Refresh details</a></div>
 <div class="sub">
-  <span>DBLP + Crossref + OpenAlex + official proceedings + conference programmes · 99,756 papers (DOI-deduped) · 1984 ~ 2026 · Filter · Sort · Search</span>
+  <span>DBLP + Crossref + OpenAlex + official proceedings + conference programmes · 101,367 papers (DOI-deduped) · 1984 ~ 2026 · Filter · Sort · Search</span>
   <span style="color:#888; text-align:right; line-height:1.4;">
     <a href="REFRESH.md" style="color:#1f77b4; text-decoration:none; font-size:11px;">How to refresh? ↻</a><br>
-    Data updated 2026-10-16 · Semantic Scholar citations (retrieval dates vary)
+    Data updated 2026-11-28 · Semantic Scholar / OpenAlex citations (retrieval dates vary)
   </span>
 </div>
 
@@ -182,6 +184,7 @@
   <div class="card v-corl venue-card" data-venue-id="corl" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-corl">-</div><div class="label">CoRL (2017~)</div></div>
   <div class="card v-isparo venue-card" data-venue-id="isparo" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-isparo">-</div><div class="label">iSpaRo (2024~)</div></div>
   <div class="card v-ssrr venue-card" data-venue-id="ssrr" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-ssrr">-</div><div class="label">SSRR (2004~)</div></div>
+  <div class="card v-auro venue-card" data-venue-id="auro" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-auro">-</div><div class="label">Autonomous Robots (1994~)</div></div>
 </div>
 
 <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -211,6 +214,7 @@
       <label><input type="checkbox" id="f-corl" checked> CoRL <span class="since">(2017~)</span></label>
       <label><input type="checkbox" id="f-isparo" checked> iSpaRo <span class="since">(2024~)</span></label>
       <label><input type="checkbox" id="f-ssrr" checked> SSRR <span class="since">(2004~)</span></label>
+      <label><input type="checkbox" id="f-auro" checked> Autonomous Robots <span class="since">(1994~)</span></label>
   </div>
   <div class="controls">
     <label>Year
@@ -258,6 +262,7 @@
       <label><input type="checkbox" id="f-corl-b" checked> CoRL <span class="since">(2017~)</span></label>
       <label><input type="checkbox" id="f-isparo-b" checked> iSpaRo <span class="since">(2024~)</span></label>
       <label><input type="checkbox" id="f-ssrr-b" checked> SSRR <span class="since">(2004~)</span></label>
+      <label><input type="checkbox" id="f-auro-b" checked> Autonomous Robots <span class="since">(1994~)</span></label>
   </div>
   <div class="controls">
     <label>Year
@@ -459,6 +464,7 @@
 <script src="explorer_data/wb_papers-2-00a525a4b127.js"></script>
 <script src="explorer_data/wb_papers-3-06e961138fce.js"></script>
 <script src="explorer_data/wb_papers-4-62bbc14492d1.js"></script>
+<script src="explorer_data/auro-2026-11-28.js"></script>
 <script>
 // columns: [venue, year, title, authors, cites, doi, venues_all]
 
@@ -467,9 +473,9 @@
 const KEYS = { venue: 0, year: 1, title: 2, authors: 3, cites: 4, doi: 5, pages: 7 };
 const YMIN = 1984, YMAX = 2026;
 
-const VENUE_COLOR = {"ICRA": "#1f77b4", "IROS": "#ff7f0e", "RA-L": "#2ca02c", "T-RO": "#d62728", "RSS": "#9467bd", "IJRR": "#8c564b", "Sci-Rob": "#17becf", "SoRo": "#e377c2", "T-Mech": "#bcbd22", "T-FR": "#7f7f7f", "RA-P": "#d4a017", "T-ASE": "#2c8c8c", "RAM": "#3f51b5", "CoRL": "#880e4f", "iSpaRo": "#5e548e", "SSRR": "#00695c"};
-const VENUES      = ["ICRA", "IROS", "RA-L", "T-RO", "RSS", "IJRR", "Sci-Rob", "SoRo", "T-Mech", "T-FR", "RA-P", "T-ASE", "RAM", "CoRL", "iSpaRo", "SSRR"];
-const VENUE_IDS   = {"ICRA": "icra", "IROS": "iros", "RA-L": "ral", "T-RO": "tro", "RSS": "rss", "IJRR": "ijrr", "Sci-Rob": "scirob", "SoRo": "soro", "T-Mech": "tmech", "T-FR": "tfr", "RA-P": "rap", "T-ASE": "tase", "RAM": "ram", "CoRL": "corl", "iSpaRo": "isparo", "SSRR": "ssrr"};  // venue label → id-suffix (e.g. 'RA-L' → 'ral')
+const VENUE_COLOR = {"ICRA": "#1f77b4", "IROS": "#ff7f0e", "RA-L": "#2ca02c", "T-RO": "#d62728", "RSS": "#9467bd", "IJRR": "#8c564b", "Sci-Rob": "#17becf", "SoRo": "#e377c2", "T-Mech": "#bcbd22", "T-FR": "#7f7f7f", "RA-P": "#d4a017", "T-ASE": "#2c8c8c", "RAM": "#3f51b5", "CoRL": "#880e4f", "iSpaRo": "#5e548e", "SSRR": "#00695c", "Autonomous Robots": "#7851a9"};
+const VENUES      = ["ICRA", "IROS", "RA-L", "T-RO", "RSS", "IJRR", "Sci-Rob", "SoRo", "T-Mech", "T-FR", "RA-P", "T-ASE", "RAM", "CoRL", "iSpaRo", "SSRR", "Autonomous Robots"];
+const VENUE_IDS   = {"ICRA": "icra", "IROS": "iros", "RA-L": "ral", "T-RO": "tro", "RSS": "rss", "IJRR": "ijrr", "Sci-Rob": "scirob", "SoRo": "soro", "T-Mech": "tmech", "T-FR": "tfr", "RA-P": "rap", "T-ASE": "tase", "RAM": "ram", "CoRL": "corl", "iSpaRo": "isparo", "SSRR": "ssrr", "Autonomous Robots": "auro"};  // venue label → id-suffix (e.g. 'RA-L' → 'ral')
 
 function paperRecencyScore(r) {
   const displayYear = Number(r[1]) || 0;
@@ -1000,7 +1006,7 @@ function renderTable() {
   for (let i = start; i < end; i++) {
     const r = f[i];
     const title = r[5]
-      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
+      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
       : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>` : escapeHtml(r[2]);
     const authorsHtml = r[3]
       ? r[3].split(';').map(a => {
@@ -1513,6 +1519,24 @@ syncURL();
 
 // --- Abstract tooltip on title hover (OpenAlex on-demand, cached) ---
 const abstractCache = new Map();
+let auroAbstracts;
+function loadAuroAbstracts() {
+  if (!auroAbstracts) {
+    auroAbstracts = fetch('pipeline/publisher_raw/auro.json')
+      .then(response => {
+        if (!response.ok) throw new Error('AuRo metadata unavailable');
+        return response.json();
+      })
+      .then(papers => {
+        for (const paper of papers) {
+          const abstract = paper.publisher_abstract || paper.abstract;
+          if (abstract) abstractCache.set(paper.doi, abstract);
+        }
+      })
+      .catch(() => { auroAbstracts = null; });
+  }
+  return auroAbstracts;
+}
 const tooltip = document.createElement('div');
 tooltip.id = 'abstract-tooltip';
 document.body.appendChild(tooltip);
@@ -1572,6 +1596,10 @@ function handleEnter(a) {
 
   hoverTimer = setTimeout(async () => {
     if (hoverDoi !== doi) return;
+    if (a.dataset.venue === 'Autonomous Robots' && !abstractCache.has(doi)) {
+      await loadAuroAbstracts();
+      if (hoverDoi !== doi) return;
+    }
     if (abstractCache.has(doi)) { renderAbstract(abstractCache.get(doi), rect); return; }
     showTooltip('<div class="tt-head">Abstract</div><em>Loading…</em>', rect);
     hoverCtrl = new AbortController();

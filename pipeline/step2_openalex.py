@@ -19,6 +19,7 @@ from difflib import SequenceMatcher
 import json
 import os
 import random
+from pathlib import Path
 import time
 
 import requests
@@ -433,7 +434,7 @@ def _merge(papers: list[dict], enriched: dict, doi_less: dict) -> None:
         doi = _norm_doi(paper.get("doi"))
         entry = enriched.get(doi, {}) if doi else doi_less.get(paper_key(paper), {})
 
-        paper["abstract"] = entry.get("abstract") or paper.get("publisher_abstract", "")
+        paper["abstract"] = entry.get("abstract") or paper.get("publisher_abstract") or paper.get("abstract", "")
         paper["concepts"] = entry.get("concepts", "")
         paper["openalex_id"] = entry.get("openalex_id") or paper.get("openalex_id", "")
         if entry.get("s2_paper_id"):
@@ -448,9 +449,12 @@ def _merge(papers: list[dict], enriched: dict, doi_less: dict) -> None:
             s2_filled += 1
             if not doi:
                 doi_less_filled += 1
-        else:
-            paper["cited_by_count"] = entry.get("cited_by_count", "")
+        elif isinstance(entry.get("cited_by_count"), int):
+            paper["cited_by_count"] = entry["cited_by_count"]
             paper["cites_source"] = "openalex" if doi else ""
+        else:
+            paper.setdefault("cited_by_count", "")
+            paper.setdefault("cites_source", "")
         if entry.get("influential_cites_s2") is not None:
             paper["influential_cites"] = entry["influential_cites_s2"]
 
@@ -481,6 +485,15 @@ def main():
 
     with open(INPUT, encoding="utf-8") as f:
         papers = json.load(f)
+    # Include the versioned AuRo catalog even when rebuilding from an older DBLP cache.
+    auro_path = Path(__file__).parent / "publisher_raw/auro.json"
+    auro = {p["doi"]: p for p in json.loads(auro_path.read_text(encoding="utf-8"))}
+    for paper in papers:
+        if paper["venue"] == "Autonomous Robots":
+            source = auro.pop(_norm_doi(paper.get("doi")), None)
+            if source:
+                paper.update(source)
+    papers.extend(auro.values())
     enriched = load_checkpoint()
     doi_less = load_doi_less_checkpoint()
     if not enriched:

@@ -28,12 +28,13 @@ VENUES_CFG = [
     {'label': 'CoRL',    'id': 'corl',   'color': '#880e4f', 'since': 2017},
     {'label': 'iSpaRo',  'id': 'isparo', 'color': '#5e548e', 'since': 2024},
     {'label': 'SSRR',    'id': 'ssrr',   'color': '#00695c', 'since': 2004},
+    {'label': 'Autonomous Robots', 'id': 'auro', 'color': '#7851a9', 'since': 1994},
 ]
 
 # Dedup priority: when one paper is cross-listed (RA-L→ICRA, etc.) we keep
 # the JOURNAL version as the primary venue. Order MUST match step3_excel.py
 # so summary cards / by_year totals stay consistent across pages.
-_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR']
+_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR']
 VENUE_PRIORITY = {v: i for i, v in enumerate(_DEDUP_ORDER)}
 VENUE_LABELS   = [v['label'] for v in VENUES_CFG]
 VENUE_COLORS   = {v['label']: v['color'] for v in VENUES_CFG}
@@ -57,6 +58,9 @@ _dblp_suffix = re.compile(r'\s+\d{4}$')
 def _clean_authors(s):
     return '; '.join(_dblp_suffix.sub('', a.strip()) for a in html.unescape(str(s)).split(';') if a.strip())
 slim['authors'] = slim['authors'].fillna('').astype(str).map(_clean_authors).str[:300]
+# Preserve full AuRo bylines for author search, including multi-institution teams.
+auro_rows = slim['venue'].eq('Autonomous Robots')
+slim.loc[auro_rows, 'authors'] = df.loc[auro_rows, 'authors'].map(_clean_authors)
 # Preserve complete verified programme author lists for exact-name search.
 _programme_rows = programme_mask(slim)
 slim.loc[_programme_rows, 'authors'] = slim.loc[_programme_rows, 'ee'].map(lambda url: _clean_authors(BY_URL[url]['authors']))
@@ -150,7 +154,7 @@ pool = pool.drop_duplicates(subset=['_tn', 'year', 'venue'], keep='first').drop(
 slim = pd.concat([pool, keep], ignore_index=True).drop(columns=['_tn'])
 print(f"제목+연도 dedup (within-venue): {before} → {len(slim)} ({before - len(slim)}건 병합)")
 
-_JOURNALS = {'RA-L', 'T-RO', 'IJRR', 'RAM', 'Sci-Rob', 'SoRo', 'T-Mech', 'T-FR', 'RA-P', 'T-ASE'}
+_JOURNALS = {'RA-L', 'T-RO', 'IJRR', 'RAM', 'Sci-Rob', 'SoRo', 'T-Mech', 'T-FR', 'RA-P', 'T-ASE', 'Autonomous Robots'}
 arr = [[r['venue'], r['year'], r['title'], r['authors'], r['cited_by_count'], r['doi'], r['venues_all'], int(r['pages_n']), BY_URL.get(r['ee'], {}).get('explorer_url', ''), bool((r['ee'] in BY_URL or r['venue'] in _JOURNALS or (r['venue'] == 'ICRA' and r['year'] == 2026)) and r['citation_unknown'])]
        for r in slim.to_dict('records')]
 
@@ -335,7 +339,7 @@ __VENUE_TEXT_CSS__  .venue-also { color: #888; font-weight: 400; font-size: 10px
   <span>DBLP + Crossref + OpenAlex + official proceedings + conference programmes · __TOTAL_FMT__ papers (DOI-deduped) · __YMIN__ ~ __YMAX__ · Filter · Sort · Search</span>
   <span style="color:#888; text-align:right; line-height:1.4;">
     <a href="REFRESH.md" style="color:#1f77b4; text-decoration:none; font-size:11px;">How to refresh? ↻</a><br>
-    Data updated __AS_OF__ · Semantic Scholar citations (retrieval dates vary)
+    Data updated __AS_OF__ · Semantic Scholar / OpenAlex citations (retrieval dates vary)
   </span>
 </div>
 
@@ -1118,7 +1122,7 @@ function renderTable() {
   for (let i = start; i < end; i++) {
     const r = f[i];
     const title = r[5]
-      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
+      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
       : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>` : escapeHtml(r[2]);
     const authorsHtml = r[3]
       ? r[3].split(';').map(a => {
@@ -1631,6 +1635,24 @@ syncURL();
 
 // --- Abstract tooltip on title hover (OpenAlex on-demand, cached) ---
 const abstractCache = new Map();
+let auroAbstracts;
+function loadAuroAbstracts() {
+  if (!auroAbstracts) {
+    auroAbstracts = fetch('pipeline/publisher_raw/auro.json')
+      .then(response => {
+        if (!response.ok) throw new Error('AuRo metadata unavailable');
+        return response.json();
+      })
+      .then(papers => {
+        for (const paper of papers) {
+          const abstract = paper.publisher_abstract || paper.abstract;
+          if (abstract) abstractCache.set(paper.doi, abstract);
+        }
+      })
+      .catch(() => { auroAbstracts = null; });
+  }
+  return auroAbstracts;
+}
 const tooltip = document.createElement('div');
 tooltip.id = 'abstract-tooltip';
 document.body.appendChild(tooltip);
@@ -1690,6 +1712,10 @@ function handleEnter(a) {
 
   hoverTimer = setTimeout(async () => {
     if (hoverDoi !== doi) return;
+    if (a.dataset.venue === 'Autonomous Robots' && !abstractCache.has(doi)) {
+      await loadAuroAbstracts();
+      if (hoverDoi !== doi) return;
+    }
     if (abstractCache.has(doi)) { renderAbstract(abstractCache.get(doi), rect); return; }
     showTooltip('<div class="tt-head">Abstract</div><em>Loading…</em>', rect);
     hoverCtrl = new AbortController();

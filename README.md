@@ -1,7 +1,7 @@
 # RoboPaper Atlas
 
-**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR)을 한 곳에 모은 인터랙티브 아틀라스.**
-DBLP + Crossref + OpenAlex + Semantic Scholar로 95,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
+**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR · Autonomous Robots)을 한 곳에 모은 인터랙티브 아틀라스.**
+DBLP + Crossref + OpenAlex + Semantic Scholar로 101,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
 중복 제거하고, 바로 탐색·정렬·필터할 수 있는 웹 페이지와 엑셀로 정리합니다.
 
 🔗 **Live demo**: https://gisbi-kim.github.io/robopaper-atlas/
@@ -11,7 +11,7 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 95,000+ 편의 제목·저자·
 | Venue | Source | 시작 연도 | 편수 (dedup 후) |
 |---|---|---:|---:|
 | ICRA | DBLP + Crossref proceedings | 1984 | 32,487 |
-| IROS | DBLP `conf/iros` | 1988 | 26,594 |
+| IROS | DBLP + 2026 programme | 1988 | 28,527 |
 | RA-L | DBLP `journals/ral` | 2016 | 11,177 |
 | T-Mech | OpenAlex ISSN `1083-4435` | 1996 | 6,460 |
 | T-RO | DBLP `journals/trob` | 2004 | 3,591 |
@@ -26,14 +26,15 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 95,000+ 편의 제목·저자·
 | CoRL | DBLP + PMLR + official 2026 programme | 2017 | 1,944 |
 | iSpaRo | Crossref IEEE proceedings | 2024 | 154 |
 | SSRR | Crossref + supplied 2026 programme | 2004 | 939 |
-| **합계** | | 1984 ~ 2026 | **97,823** |
+| Autonomous Robots | Springer 논문 목록 + Crossref ISSN `0929-5593` | 1994 | 1,611 |
+| **합계** | | 1984 ~ 2026 | **101,367** |
 
 DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 병합 (예: RA-L 논문이 ICRA에서 발표된 경우 1개 엔트리).
 
 ## 무엇을 할 수 있나
 
 ### 🔍 [Full Explorer](explorer.html)
-95,000+편 전체 탐색기. 한 페이지에서:
+101,000+편 전체 탐색기. 한 페이지에서:
 - **연도 범위** / **venue** / **최소 인용수** / **제목·저자 검색** 복합 필터
 - 모든 컬럼(venue, year, cites 등) **클릭 정렬**
 - 페이지당 50 ~ 10,000 선택 가능한 페이지네이션
@@ -159,7 +160,7 @@ python _make_coauthor_network.py  # coauthor_network.html — 공저자 그래�
 
 | 컬럼 | 출처 | 설명 |
 |---|---|---|
-| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR (primary, 우선순위 규칙 적용 후) |
+| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots (primary, 우선순위 규칙 적용 후) |
 | `venues_all` | dedup | 같은 논문이 등장했던 모든 venue (쉼표 구분) |
 | `year` | DBLP | 발표/발간 연도 |
 | `title` | DBLP | 논문 제목 (HTML 엔티티 디코딩 후) |
@@ -286,3 +287,11 @@ source explorer filtered by exact title; these are programme links, not full tex
   require exact snapshot venue/year/title/URL matches.
 - Existing `refresh_publisher_sources.py merge` also restores this snapshot.
 - Excel, year explorer and coauthor network retain their earlier snapshots.
+
+## Autonomous Robots 추가 (2026-11-28)
+
+[Explorer에서 Autonomous Robots 보기](explorer.html?v=auro). 1994~2026년 연구·리뷰 논문 1,611편을 수록했습니다. 2017년 이후는 701편입니다. [Springer 논문 목록](https://link.springer.com/journal/10514/articles)의 논문 유형과 Crossref DOI를 대조하고 사설, 서문, 정정 공지를 제외했습니다. 발행 연도는 권호 발행 연도를 우선합니다.
+
+인용수는 DOI가 일치하는 Semantic Scholar 1,550편과 OpenAlex 61편에서 가져왔습니다. 초록을 확보한 370편은 검색 결과의 단어 구름과 초록 미리보기에 반영했습니다. 이번 추가의 대상은 Full Explorer입니다. 별도 연도별 페이지, Excel 다운로드 및 공저자 그래프에는 각자의 기존 기준일이 적용됩니다.
+
+서지 목록을 갱신하려면 `pipeline`에서 `python refresh_auro.py`를 실행합니다. [저널 스냅샷](pipeline/publisher_raw/auro.json)은 다음 Step 2 보강과 전체 빌드에 사용됩니다.
