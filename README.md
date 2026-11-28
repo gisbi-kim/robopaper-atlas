@@ -303,6 +303,6 @@ source explorer filtered by exact title; these are programme links, not full tex
 
 [Full Explorer에서 저널 보기](explorer.html?v=ras&sort=year-desc). 현 저널명과 ISSN `0921-8890`으로 등록된 1988~2026년 논문 4,525편을 수록했습니다. 2017년부터는 2,137편입니다. Crossref에 등록된 Elsevier 서지에서 편집 자료와 정정 공지를 걸러내고 동일한 출판사 논문 식별자(PII)를 가진 중복 기록을 병합했습니다. 제목이 같은 별개의 논문은 부제와 페이지 범위로 구분했습니다.
 
-정규 페이지 범위, 출판본 PDF 또는 기관 저장소 서지로 3,083편의 쪽수를 확인했습니다. 1,442편의 쪽수는 아직 미확인입니다. 여섯 자리 논문 번호는 별도 필드에 보관합니다. 인용수는 DOI로 매칭한 Semantic Scholar와 OpenAlex에서 4,523편을 확인했습니다.
+정규 페이지 범위, 출판본 PDF 또는 기관 저장소 서지로 3,166편의 쪽수를 확인했습니다. 1,359편의 쪽수는 아직 미확인입니다. 여섯 자리 논문 번호는 별도 필드에 보관합니다. 인용수는 DOI로 매칭한 Semantic Scholar와 OpenAlex에서 4,523편을 확인했습니다.
 
 `pipeline`에서 `python refresh_ras.py --through-year 2026`을 실행하면 [저널 스냅샷](pipeline/publisher_raw/ras.json)을 갱신할 수 있습니다. 스냅샷은 Step 2 보강과 이후 전체 빌드에서 사용됩니다. 이번 배포 대상은 Full Explorer입니다.
