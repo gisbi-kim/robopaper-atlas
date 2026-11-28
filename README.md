@@ -294,4 +294,6 @@ source explorer filtered by exact title; these are programme links, not full tex
 
 인용수는 DOI가 일치하는 Semantic Scholar 1,550편과 OpenAlex 61편에서 가져왔습니다. 초록을 확보한 370편은 검색 결과의 단어 구름과 초록 미리보기에 반영했습니다. 이번 추가의 대상은 Full Explorer입니다. 별도 연도별 페이지, Excel 다운로드 및 공저자 그래프에는 각자의 기존 기준일이 적용됩니다.
 
-서지 목록을 갱신하려면 `pipeline`에서 `python refresh_auro.py`를 실행합니다. [저널 스냅샷](pipeline/publisher_raw/auro.json)은 다음 Step 2 보강과 전체 빌드에 사용됩니다.
+서지 목록을 갱신하려면 PDF 쪽수 확인용 PyMuPDF(`pip install pymupdf`)를 설치하고 `pipeline`에서 `python refresh_auro.py`를 실행합니다. [저널 스냅샷](pipeline/publisher_raw/auro.json)은 다음 Step 2 보강과 전체 빌드에 사용됩니다.
+
+2026-11-29에 Springer 출판본 PDF와 공식 페이지 범위로 쪽수가 비어 있던 120편을 보완했습니다. Explorer에서 Autonomous Robots 1,611편 모두의 쪽수를 확인할 수 있습니다. 보완한 논문의 쪽수와 출처 링크는 저널 스냅샷의 `page_count`와 `page_count_source` 필드에 기록합니다.

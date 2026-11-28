@@ -101,6 +101,9 @@ def _page_count(p):
 PAGE_CAP_DEFAULT = 50
 PAGE_CAP_OVERRIDES = {'IJRR': 100, 'T-RO': 100}
 def _clean_page_count(p, venue):
+    if venue == 'Autonomous Robots':
+        # Discrete article numbers cannot establish the length; explicit ranges can.
+        return _page_count(p) if _pg_range.fullmatch(str(p)) else 0
     n = _page_count(p)
     cap = PAGE_CAP_OVERRIDES.get(venue, PAGE_CAP_DEFAULT)
     return n if 2 <= n <= cap else 0
@@ -108,6 +111,12 @@ slim['pages_n'] = [
     _clean_page_count(p, v)
     for v, p in zip(slim['venue'], slim['pages'].fillna('').astype(str))
 ]
+
+# A physical count from the publisher takes precedence over indexed pagination.
+if 'page_count' in df:
+    measured = pd.to_numeric(df['page_count'], errors='coerce')
+    verified = auro_rows & measured.gt(0) & measured.mod(1).eq(0)
+    slim.loc[verified, 'pages_n'] = measured.loc[verified].astype(int)
 
 before = len(slim)
 slim = slim[(slim['authors'].str.strip() != '') | programme_mask(slim)].reset_index(drop=True)

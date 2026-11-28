@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import requests
+import pymupdf
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -74,6 +75,59 @@ def crossref_catalog(session):
         params['cursor'] = msg['next-cursor']
 
 
+def publisher_page_count(session, row):
+    """Read the physical page count from Springer's DOI-specific article PDF."""
+    url = f"https://link.springer.com/content/pdf/{row['doi']}.pdf"
+    # Verify the PDF's page tree against the typeset page total and article DOI.
+    response = session.get(url, timeout=90)
+    response.raise_for_status()
+    if not response.content.startswith(b'%PDF-'):
+        return None
+    try:
+        with pymupdf.open(stream=response.content, filetype='pdf') as pdf:
+            if len(pdf) < 2:
+                return None
+            identity = re.sub(r'\s+', '', pdf[0].get_text() + str(pdf.metadata)).lower()
+            totals = re.findall(r'Page\s*\d+\s*of\s*(\d+)', pdf[1].get_text() + '\n' + pdf[-1].get_text(), re.I)
+            if row['doi'] in identity and {int(n) for n in totals} == {len(pdf)}:
+                return len(pdf), url
+    except pymupdf.FileDataError:
+        pass
+    return None
+
+
+def publisher_page_range(session, row):
+    url = f"https://link.springer.com/article/{row['doi']}"
+    response = session.get(url, timeout=45)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.content, 'html.parser')
+    meta = {m['name']: m.get('content', '') for m in soup.select('meta[name]')}
+    first, last = meta.get('citation_firstpage', ''), meta.get('citation_lastpage', '')
+    if (meta.get('citation_doi', '').lower() == row['doi']
+            and first.isdigit() and last.isdigit() and int(last) >= int(first)):
+        return int(last) - int(first) + 1, url
+    return None
+
+
+def fill_page_count(session, row, previous):
+    if previous.get('page_count') and previous.get('page_count_source'):
+        row.update(page_count=previous['page_count'], page_count_source=previous['page_count_source'])
+        return
+    # Crossref's explicit page ranges already provide a count.
+    span = re.fullmatch(r'(\d+)\s*[-–]\s*(\d+)', row.get('pages', '').strip())
+    if span and int(span[2]) >= int(span[1]):
+        return
+    for lookup in (publisher_page_count, publisher_page_range):
+        try:
+            measured = lookup(session, row)
+        except requests.RequestException as exc:
+            print(f"{lookup.__name__} failed for {row['doi']}: {exc}", flush=True)
+            continue
+        if measured:
+            row['page_count'], row['page_count_source'] = measured
+            return
+
+
 def publisher_authors(session, doi):
     response = session.get(f'https://link.springer.com/article/{doi}', timeout=60)
     response.raise_for_status()
@@ -119,6 +173,7 @@ if __name__ == '__main__':
     previous = {r['doi']: r for r in json.loads(OUT.read_text(encoding='utf-8'))} if OUT.exists() else {}
     for row in rows:
         old = previous.get(row['doi'], {})
+        fill_page_count(session, row, old)
         row.update({k: old[k] for k in ('abstract', 'cited_by_count', 'cites_source', 'openalex_id') if k in old})
     tmp = OUT.with_suffix('.tmp')
     tmp.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
