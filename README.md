@@ -24,11 +24,11 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 106,000+ 편의 제목·저자�
 | T-ASE | OpenAlex ISSN `1545-5955` | 2004 | 6,445 |
 | RAM | DBLP `journals/ram` | 1994 | 1,761 |
 | CoRL | DBLP + PMLR + official 2026 programme | 2017 | 1,944 |
-| iSpaRo | Crossref IEEE proceedings | 2024 | 154 |
+| iSpaRo | Crossref IEEE proceedings | 2024 | 262 |
 | SSRR | Crossref + supplied 2026 programme | 2004 | 939 |
 | Autonomous Robots | Springer 논문 목록 + Crossref ISSN `0929-5593` | 1994 | 1,611 |
 | Robotics and Autonomous Systems | Elsevier / Crossref ISSN `0921-8890` | 1988 | 4,525 |
-| **합계** | | 1984 ~ 2026 | **106,420** |
+| **합계** | | 1984 ~ 2026 | **106,528** |
 
 DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 병합 (예: RA-L 논문이 ICRA에서 발표된 경우 1개 엔트리).
 
@@ -309,6 +309,6 @@ source explorer filtered by exact title; these are programme links, not full tex
 
 ## 저널·학회 논문 갱신 (2026-11-29)
 
-12개 저널의 Crossref 출판사 메타데이터와 6개 학회의 IEEE Crossref, RSS 공식 논문집, PMLR 자료를 2025~2026년 범위에서 대조했습니다. Full Explorer에 528편을 추가했습니다 (RA-L 171편, T-RO 37편, IJRR 24편, RAM 2편, Sci-Rob 16편, SoRo 5편, T-Mech 87편, T-FR 4편, RA-P 9편, T-ASE 172편, IROS 1편). IROS 2026 프로그램에 이미 있던 1,291편에는 공식 DOI를 연결했습니다.
+12개 저널의 Crossref 출판사 메타데이터와 6개 학회의 IEEE Crossref, RSS 공식 논문집, PMLR, 공식 프로그램을 2025~2026년 범위에서 대조했습니다. Full Explorer에 636건을 추가했습니다 (RA-L 171편, T-RO 37편, IJRR 24편, RAM 2편, Sci-Rob 16편, SoRo 5편, T-Mech 87편, T-FR 4편, RA-P 9편, T-ASE 172편, IROS 1편, iSpaRo 108편). IROS 2026 프로그램에 이미 있던 1,291편에는 공식 DOI를 연결했습니다. iSpaRo 2026의 108건은 [공식 최종 프로그램](pipeline/publisher_raw/isparo_programme_2026.json)에서 확인한 발표 제목과 발표자를 싣습니다.
 
 쪽수는 확인 가능한 페이지 범위로 계산했고, 이번에 추가하거나 DOI를 연결한 항목의 인용수는 OpenAlex에서 확인했습니다. 조회되지 않은 값은 N/A로 표시합니다. [서지 스냅샷](pipeline/publisher_raw/refresh-2026-11-29.json)은 이후 데이터 빌드에 사용합니다. 이 갱신은 Full Explorer와 홈페이지 집계를 대상으로 합니다.
