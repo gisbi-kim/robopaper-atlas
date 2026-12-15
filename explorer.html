@@ -473,6 +473,7 @@
 <script src="explorer_data/ras-2026-11-29.js?v=c186d46933"></script>
 <script src="explorer_data/refresh-2026-11-29.js?v=e04df9a56f4e"></script>
 <script src="explorer_data/issues-2026-12-15.js"></script>
+<script src="explorer_data/ram-33-4.js"></script>
 <script>
 // columns: [venue, year, title, authors, cites, doi, venues_all]
 
@@ -629,13 +630,16 @@ function computeFiltered(f) {
     if (r[4] < f.minCite) continue;
     if (terms.length > 0) {
       const t = r[2].toLowerCase();
+      const matches = term => term === 'ram 33(4)'
+        ? r[0] === 'RAM' && ramDecember2026.has((r[5] || '').toLowerCase())
+        : t.includes(term);
       if (useOr) {
         let hit = false;
-        for (const term of terms) { if (t.includes(term)) { hit = true; break; } }
+        for (const term of terms) { if (matches(term)) { hit = true; break; } }
         if (!hit) continue;
       } else {
         let all = true;
-        for (const term of terms) { if (!t.includes(term)) { all = false; break; } }
+        for (const term of terms) { if (!matches(term)) { all = false; break; } }
         if (!all) continue;
       }
     }
@@ -998,6 +1002,9 @@ function renderVenueCell(r) {
   const primary = r[0];
   const all = (r[6] || '').split(',').filter(x => x && x !== primary);
   let s = `<span class="${venueClass(primary)}">${primary}</span>`;
+  if (primary === 'RAM' && ramDecember2026.has((r[5] || '').toLowerCase())) {
+    s += ' <a class="venue-also" href="?v=ram&amp;q=RAM+33%284%29" title="View December 2026 issue">33(4)</a>';
+  }
   if (all.length) s += ` <span class="venue-also">+${all.join(',')}</span>`;
   return s;
 }
