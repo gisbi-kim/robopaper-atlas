@@ -24,6 +24,7 @@ VENUES_CFG = [
     {'label': 'iSpaRo',  'id': 'isparo', 'color': '#5e548e', 'since': 2024},
     {'label': 'SSRR',    'id': 'ssrr',   'color': '#00695c', 'since': 2004},
     {'label': 'HRI', 'id': 'hri', 'color': '#b34720', 'since': 2006},
+    {'label': 'ISMAR', 'id': 'ismar', 'color': '#a32670', 'since': 2002},
     {'label': 'Autonomous Robots', 'id': 'auro', 'color': '#7851a9', 'since': 1994},
     {'label': 'Robotics and Autonomous Systems', 'id': 'ras', 'color': '#036b92', 'since': 1988},
 ]

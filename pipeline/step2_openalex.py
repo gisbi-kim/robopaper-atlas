@@ -487,7 +487,7 @@ def main():
         papers = json.load(f)
     # Include the catalog snapshots when rebuilding from an older DBLP cache.
     catalogs = {}
-    for name in ('auro', 'ras', 'hri'):
+    for name in ('auro', 'ras', 'hri', 'ismar'):
         path = Path(__file__).parent / 'publisher_raw' / f'{name}.json'
         for record in json.loads(path.read_text(encoding='utf-8')):
             catalogs[(record['venue'], record['doi'])] = record

@@ -30,7 +30,7 @@ OUT_XLSX = "../robopaper_atlas_all.xlsx"
 
 # DOI 중복 시 어느 venue를 남길지 우선순위 (저널/선택도 높은 conf 우선).
 # 순서 = summary 시트 표시 순서. 데이터에 등장하는데 여기 없는 venue는 default priority 99.
-VENUE_LABELS = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'Robotics and Autonomous Systems', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR', 'HRI']
+VENUE_LABELS = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'Robotics and Autonomous Systems', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR', 'HRI', 'ISMAR']
 VENUE_PRIORITY = {v: i for i, v in enumerate(VENUE_LABELS)}
 
 with open(INPUT, encoding='utf-8') as f:
@@ -109,8 +109,8 @@ def _norm_title(s):
 # 제목 너무 짧은 것(예: "Editorial")은 dedup 대상에서 제외
 before = len(df)
 df['_tn'] = df['title'].map(_norm_title)
-# HRI papers and video abstracts can share a title but have separate DOIs.
-short_mask = (df['_tn'].str.len() < 20) | df['venue'].eq('HRI')
+# HRI and ISMAR papers and their demo abstracts can share a title but have separate DOIs.
+short_mask = (df['_tn'].str.len() < 20) | df['venue'].isin(['HRI', 'ISMAR'])
 dedup_pool = df[~short_mask].copy()
 keep_asis = df[short_mask].copy()
 
