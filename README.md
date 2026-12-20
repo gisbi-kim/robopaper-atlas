@@ -1,7 +1,7 @@
 # RoboPaper Atlas
 
-**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR · Autonomous Robots · Robotics and Autonomous Systems)을 한 곳에 모은 인터랙티브 아틀라스.**
-DBLP + Crossref + OpenAlex + Semantic Scholar로 106,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
+**40여 년치 로봇공학 논문(ICRA · IROS · RA-L · T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR · HRI · Autonomous Robots · Robotics and Autonomous Systems)을 한 곳에 모은 인터랙티브 아틀라스.**
+DBLP + Crossref + OpenAlex + Semantic Scholar로 110,000+ 편의 제목·저자·초록·인용수·키워드를 긁어와서
 중복 제거하고, 바로 탐색·정렬·필터할 수 있는 웹 페이지와 엑셀로 정리합니다.
 
 🔗 **Live demo**: https://gisbi-kim.github.io/robopaper-atlas/
@@ -12,12 +12,12 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 106,000+ 편의 제목·저자�
 |---|---|---:|---:|
 | ICRA | DBLP + Crossref proceedings | 1984 | 32,487 |
 | IROS | DBLP + 2026 programme | 1988 | 28,528 |
-| RA-L | DBLP `journals/ral` | 2016 | 11,348 |
+| RA-L | DBLP `journals/ral` | 2016 | 11,492 |
 | T-Mech | OpenAlex ISSN `1083-4435` | 1996 | 6,547 |
 | T-RO | DBLP `journals/trob` | 2004 | 3,628 |
-| IJRR | DBLP `journals/ijrr` | 1982 | 2,832 |
+| IJRR | DBLP `journals/ijrr` | 1982 | 2,833 |
 | RSS | DBLP `conf/rss` | 2005 | 1,682 |
-| Sci-Rob | DBLP `journals/scirobotics` | 2016 | 965 |
+| Sci-Rob | DBLP `journals/scirobotics` | 2016 | 971 |
 | SoRo | OpenAlex ISSN `2169-5172` | 2014 | 849 |
 | T-FR | OpenAlex ISSN `2997-1101` | 2024 | 126 |
 | RA-P | OpenAlex ISSN `2995-4304` | 2025 | 49 |
@@ -25,17 +25,24 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 106,000+ 편의 제목·저자�
 | RAM | DBLP `journals/ram` | 1994 | 1,761 |
 | CoRL | DBLP + PMLR + official 2026 programme | 2017 | 1,944 |
 | iSpaRo | Crossref IEEE proceedings | 2024 | 262 |
+| [HRI](explorer.html?v=hri) | DBLP + Crossref + OpenAlex | 2006 | 4,312 |
 | SSRR | Crossref + supplied 2026 programme | 2004 | 939 |
 | Autonomous Robots | Springer 논문 목록 + Crossref ISSN `0929-5593` | 1994 | 1,611 |
 | Robotics and Autonomous Systems | Elsevier / Crossref ISSN `0921-8890` | 1988 | 4,525 |
-| **합계** | | 1984 ~ 2026 | **106,528** |
+| **합계** | | 1984 ~ 2026 | **110,991** |
 
 DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 병합 (예: RA-L 논문이 ICRA에서 발표된 경우 1개 엔트리).
+
+### HRI 수록 기준 (2026-12-20)
+
+[DBLP HRI](https://dblp.org/db/conf/hri/)의 2006–2026년 논문집 29권에서 DOI가 다른 4,312건을 수록했습니다. 본 논문집 2,497건, Companion 1,660건, Extended Abstracts 155건이며 포스터와 영상 초록도 포함합니다. 별도 CR 2025 워크숍은 제외했습니다. 제목이 같아도 페이지와 DOI가 다른 14쌍은 각각 보존했습니다.
+
+[수집 데이터](pipeline/publisher_raw/hri.json)는 DBLP의 논문 키와 권별 식별자를 포함합니다. 2013년 DOI와 2010년 IEEE 판본은 Crossref 제목과 시작 페이지로 대조했습니다. OpenAlex 인용수 미확인 3건은 N/A로 표시합니다. 위 집계는 Full Explorer 기준이며 기존 배포 Excel 및 공저망은 이전 스냅샷입니다.
 
 ## 무엇을 할 수 있나
 
 ### 🔍 [Full Explorer](explorer.html)
-106,000+편 전체 탐색기. 한 페이지에서:
+110,000+편 전체 탐색기. 한 페이지에서:
 - **연도 범위** / **venue** / **최소 인용수** / **제목·저자 검색** 복합 필터
 - 모든 컬럼(venue, year, cites 등) **클릭 정렬**
 - 페이지당 50 ~ 10,000 선택 가능한 페이지네이션
@@ -161,7 +168,7 @@ python _make_coauthor_network.py  # coauthor_network.html — 공저자 그래�
 
 | 컬럼 | 출처 | 설명 |
 |---|---|---|
-| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / Autonomous Robots / Robotics and Autonomous Systems (primary, 우선순위 규칙 적용 후) |
+| `venue` | dedup | ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / HRI / Autonomous Robots / Robotics and Autonomous Systems (primary, 우선순위 규칙 적용 후) |
 | `venues_all` | dedup | 같은 논문이 등장했던 모든 venue (쉼표 구분) |
 | `year` | DBLP | 발표/발간 연도 |
 | `title` | DBLP | 논문 제목 (HTML 엔티티 디코딩 후) |

@@ -28,6 +28,7 @@ VENUES_CFG = [
     {'label': 'CoRL',    'id': 'corl',   'color': '#880e4f', 'since': 2017},
     {'label': 'iSpaRo',  'id': 'isparo', 'color': '#5e548e', 'since': 2024},
     {'label': 'SSRR',    'id': 'ssrr',   'color': '#00695c', 'since': 2004},
+    {'label': 'HRI', 'id': 'hri', 'color': '#b34720', 'since': 2006},
     {'label': 'Autonomous Robots', 'id': 'auro', 'color': '#7851a9', 'since': 1994},
     {'label': 'Robotics and Autonomous Systems', 'id': 'ras', 'color': '#036b92', 'since': 1988},
 ]
@@ -35,7 +36,7 @@ VENUES_CFG = [
 # Dedup priority: when one paper is cross-listed (RA-L→ICRA, etc.) we keep
 # the JOURNAL version as the primary venue. Order MUST match step3_excel.py
 # so summary cards / by_year totals stay consistent across pages.
-_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'Robotics and Autonomous Systems', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR']
+_DEDUP_ORDER = ['T-RO', 'IJRR', 'Sci-Rob', 'T-FR', 'SoRo', 'T-Mech', 'T-ASE', 'RAM', 'RA-L', 'RA-P', 'Autonomous Robots', 'Robotics and Autonomous Systems', 'RSS', 'ICRA', 'IROS', 'CoRL', 'iSpaRo', 'SSRR', 'HRI']
 VENUE_PRIORITY = {v: i for i, v in enumerate(_DEDUP_ORDER)}
 VENUE_LABELS   = [v['label'] for v in VENUES_CFG]
 VENUE_COLORS   = {v['label']: v['color'] for v in VENUES_CFG}
@@ -60,7 +61,7 @@ def _clean_authors(s):
     return '; '.join(_dblp_suffix.sub('', a.strip()) for a in html.unescape(str(s)).split(';') if a.strip())
 slim['authors'] = slim['authors'].fillna('').astype(str).map(_clean_authors).str[:300]
 # Preserve full journal catalog bylines for author search, including multi-institution teams.
-catalog_rows = slim['venue'].isin(['Autonomous Robots', 'Robotics and Autonomous Systems'])
+catalog_rows = slim['venue'].isin(['HRI', 'Autonomous Robots', 'Robotics and Autonomous Systems'])
 slim.loc[catalog_rows, 'authors'] = df.loc[catalog_rows, 'authors'].map(_clean_authors)
 # Preserve complete verified programme author lists for exact-name search.
 _programme_rows = programme_mask(slim)
@@ -155,7 +156,8 @@ def _norm_title(s):
     return re.sub(r'[^a-z0-9]', '', str(s).lower())
 before = len(slim)
 slim['_tn'] = slim['title'].map(_norm_title)
-short = slim['_tn'].str.len() < 20  # "Editorial" 같은 짧은 제목은 제외
+# HRI papers and video abstracts can share a title but have separate DOIs.
+short = (slim['_tn'].str.len() < 20) | slim['venue'].eq('HRI')  # "Editorial" 같은 짧은 제목은 제외
 pool = slim[~short].copy()
 keep = slim[short].copy()
 pool['_pri'] = pool['venue'].map(VENUE_PRIORITY).fillna(99).astype(int)
@@ -165,7 +167,9 @@ slim = pd.concat([pool, keep], ignore_index=True).drop(columns=['_tn'])
 print(f"제목+연도 dedup (within-venue): {before} → {len(slim)} ({before - len(slim)}건 병합)")
 
 _JOURNALS = {'RA-L', 'T-RO', 'IJRR', 'RAM', 'Sci-Rob', 'SoRo', 'T-Mech', 'T-FR', 'RA-P', 'T-ASE', 'Autonomous Robots', 'Robotics and Autonomous Systems'}
-arr = [[r['venue'], r['year'], r['title'], r['authors'], r['cited_by_count'], r['doi'], r['venues_all'], int(r['pages_n']), BY_URL.get(r['ee'], {}).get('explorer_url', ''), bool((r['ee'] in BY_URL or r['venue'] in _JOURNALS or (r['venue'] == 'ICRA' and r['year'] == 2026)) and r['citation_unknown'])]
+hri_tracks = {r['doi']: {'c': 'Companion', 'ea': 'Extended Abstracts'}.get(str(r.get('volume', ''))[4:], '')
+              for r in df[df['venue'] == 'HRI'].to_dict('records')}
+arr = [[r['venue'], r['year'], r['title'], r['authors'], r['cited_by_count'], r['doi'], r['venues_all'], int(r['pages_n']), BY_URL.get(r['ee'], {}).get('explorer_url', ''), bool((r['ee'] in BY_URL or r['venue'] in _JOURNALS or r['venue'] == 'HRI' or (r['venue'] == 'ICRA' and r['year'] == 2026)) and r['citation_unknown'])] + ([hri_tracks.get(r['doi'], '')] if r['venue'] == 'HRI' else [])
        for r in slim.to_dict('records')]
 
 from _iros_programme import with_iros_programme
@@ -1116,6 +1120,7 @@ function renderVenueCell(r) {
   const primary = r[0];
   const all = (r[6] || '').split(',').filter(x => x && x !== primary);
   let s = `<span class="${venueClass(primary)}">${primary}</span>`;
+  if (primary === 'HRI' && r[10]) s += ` <span class="venue-also">${escapeHtml(r[10])}</span>`;
   if (all.length) s += ` <span class="venue-also">+${all.join(',')}</span>`;
   return s;
 }

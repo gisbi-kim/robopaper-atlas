@@ -485,9 +485,9 @@ def main():
 
     with open(INPUT, encoding="utf-8") as f:
         papers = json.load(f)
-    # Include the journal snapshots when rebuilding from an older DBLP cache.
+    # Include the catalog snapshots when rebuilding from an older DBLP cache.
     catalogs = {}
-    for name in ('auro', 'ras'):
+    for name in ('auro', 'ras', 'hri'):
         path = Path(__file__).parent / 'publisher_raw' / f'{name}.json'
         for record in json.loads(path.read_text(encoding='utf-8')):
             catalogs[(record['venue'], record['doi'])] = record
