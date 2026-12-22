@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Research Insights · RoboPaper Atlas</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      href="data/feed.xml"
+      title="Atlas journal updates"
+    />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <a href="../index.html">◩ &nbsp; RoboPaper Atlas</a
+          ><a href="../explorer.html">Full Explorer ↗</a
+          ><a href="../coauthor_network.html">Co-author Network ↗</a>
+        </div>
+        <div class="mast">
+          <h1>Research Insights</h1>
+          <small id="scope">Loading the Atlas…</small>
+        </div>
+        <nav id="tabs" aria-label="Research tools"></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="panel" aria-live="polite">
+        <progress></progress>
+        <p>Preparing the local search index…</p>
+      </section>
+      <footer>
+        RoboPaper Atlas &nbsp; / &nbsp; December 2026 edition &nbsp; · &nbsp;
+        <a href="method.html">Methods &amp; coverage</a> &nbsp; · &nbsp;
+        <a href="data/feed.xml">RSS</a> &nbsp; · &nbsp;
+        <a href="../robopaper_atlas_all.xlsx">Excel ↓</a>
+      </footer>
+    </main>
+    <dialog id="detail">
+      <form method="dialog">
+        <button class="light" aria-label="Close">Close ×</button>
+      </form>
+      <div id="body"></div>
+    </dialog>
+    <script src="app.js" defer></script>
+  </body>
+</html>

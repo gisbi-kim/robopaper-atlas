@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Methods &amp; coverage · RoboPaper Atlas</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      main.wrap {
+        max-width: 850px;
+      }
+      h2 {
+        margin: 24px 0 6px;
+        font-size: 21px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <a href="./">← Research Insights</a
+          ><a href="../index.html">RoboPaper Atlas</a>
+        </div>
+        <div class="mast"><h1>Methods &amp; coverage</h1></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <h2>One paper per Atlas row</h2>
+      <p>
+        The 22 December 2026 edition contains 114,892 records across 20 venues.
+        The existing Explorer determines the primary venue, year and
+        deduplication. Some records have provisional online publication years.
+        Coverage varies over time. A missing paper or affiliation can reflect
+        indexing delays. The journal watch is a separate discovery feed.
+      </p>
+      <h2>Title matching</h2>
+      <p>
+        Named topics expand to the terms below. Enter a custom phrase or
+        separate alternatives with |. Matching ignores case and normalizes
+        hyphens. Short terms of up to four characters require a whole token.
+        Other phrases use substring matching. Topic counts overlap. Each share
+        uses all papers in the selected venue and year. A blank year has no
+        denominator. First appearance means the earliest match within the
+        selected years.
+      </p>
+      <details>
+        <summary>Topic definitions</summary>
+        <p><b>SLAM</b> · slam, simultaneous localization and mapping</p>
+        <p><b>Navigation</b> · navigation, navigating</p>
+        <p><b>Manipulation</b> · manipulation, grasping</p>
+        <p><b>VLA</b> · vision language action, vla</p>
+        <p>
+          <b>VLN</b> · vision and language navigation, vision language
+          navigation, vln
+        </p>
+        <p><b>World models</b> · world model</p>
+        <p><b>Humanoids</b> · humanoid</p>
+        <p><b>Tactile</b> · tactile, touch sensing</p>
+        <p><b>Learning</b> · reinforcement learning, imitation learning</p>
+        <p>
+          <b>Foundation models</b> · foundation model, large language model,
+          vision language model
+        </p>
+        <p><b>Memory</b> · memory, lifelong, long term</p>
+        <p><b>LiDAR</b> · lidar, laser scanner</p>
+        <p><b>Diffusion</b> · diffusion</p>
+        <p><b>Uncertainty</b> · uncertainty, uncertainties</p>
+        <p><b>Multi-robot</b> · multi robot, multirobot, robot swarm</p>
+        <p><b>Drones</b> · aerial, drone, uav</p>
+        <p><b>Surgery</b> · surgery, surgical</p>
+        <p><b>Underwater</b> · underwater, subsea</p>
+        <p><b>Motion planning</b> · motion planning, path planning</p>
+      </details>
+      <h2>Ranks, impact and time</h2>
+      <p>
+        Counts come from OpenAlex, Semantic Scholar and Crossref. A total of
+        113,353 were checked on 22 December, 695 retain earlier values, and 844
+        are unknown. A zero is counted and unknowns are excluded. Index coverage
+        can differ substantially.
+      </p>
+      <p>
+        For N measured papers with the same primary venue and year, H higher
+        counts and T tied counts give rank H + 1 and percentile 100 × (N − H −
+        T/2) / N. A single-paper cohort has percentile 50. Filters never rebase
+        the ranks. Top 1% share uses the highest ceil(N/100) counts in the
+        selection. The early-impact view requires publication since 2024 and
+        percentile ≥ 90.
+      </p>
+      <p>
+        Annual histories come from a purposive OpenAlex sample of venue-year
+        leaders, highly cited papers, selected author records, RAM papers and a
+        seeded subsample of 2016–2021 papers with 30–100 Atlas citations. The
+        optional monthly records add matched OpenAlex histories, institution
+        labels and references when available. Evergreen requires publication by
+        2016 and citations in each year from 2017 through 2026. Delayed
+        recognition uses 2016–2021 publications with at most five citations in
+        their first three calendar years and at least 30 thereafter. Missing
+        years in a returned series contribute zero. Annual histories have a
+        limited lookback. This sample cannot estimate population rates.
+      </p>
+      <p>
+        Snapshot velocity is the difference in cumulative counts from the same
+        provider divided by elapsed calendar days and multiplied by 30. The
+        October 2026 archive is partial. Monthly updates collect alternating DOI
+        subsets on the 2nd and 5th UTC. The displayed monthly date is the last
+        successful collection day. Negative changes can result from metadata
+        corrections. These observations leave the main Atlas unchanged.
+      </p>
+      <h2>People and venues</h2>
+      <p>
+        Profiles group exact displayed names. Where available, ORCID and
+        OpenAlex filters show records with a matching reported name and
+        identifier. The ID subset can omit genuine works. Use the co-author
+        selector to inspect possible namesakes. First-listed authorship does not
+        establish research leadership. Candidate collaborators have no
+        co-authored paper under the selected name and share at least two of the
+        profile’s 14 most frequent title terms in a paper. The score sums
+        shared-term counts and divides by the square root of the candidate’s
+        publication count plus four.
+      </p>
+      <p>
+        Venue overlap uses the intersection of author-name sets divided by their
+        union. First appearances describe publication history. Submission
+        matching compares your input with indexed titles using cosine similarity
+        on binary word sets, omitting common words. It does not estimate
+        acceptance probability. Draft text stays in the local URL fragment.
+        Avoid sharing a link that contains a confidential draft.
+      </p>
+      <h2>Intersections and geography</h2>
+      <p>
+        Expected joint frequency equals matches A × matches B / papers in scope.
+        Differences are descriptive and do not measure feasibility, novelty or
+        statistical significance.
+      </p>
+      <p>
+        Geography uses a partial set of author affiliations from Crossref
+        journal deposits and OpenAlex institution records. Recent journals are
+        overrepresented. Countries use institution country codes or explicit
+        country names in affiliation text. Institutional names use reported
+        labels or matched text segments and can split or merge organizations.
+        Industry labels are keyword estimates. Every distinct affiliation
+        receives full credit once per paper. International pairs count a joint
+        paper once. The map uses
+        <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:110m
+        boundaries. Some small territories appear only in tables.
+      </p>
+      <h2>Paper genealogy</h2>
+      <p>
+        Stored links join OpenAlex referenced work IDs to known Atlas IDs.
+        Incoming links cover only sampled source papers. A missing edge is
+        inconclusive. Live lookups query
+        <a href="https://openalex.org/">OpenAlex</a> or
+        <a href="https://www.semanticscholar.org/">Semantic Scholar</a> for the
+        selected DOI and may be rate limited. Citation intents are provider
+        annotations. Confirm the scientific relationship in the original papers.
+      </p>
+      <h2>Journal watch and saved searches</h2>
+      <p>
+        The weekly
+        <a
+          href="https://raw.githubusercontent.com/gisbi-kim/robopaper-atlas/atlas-observations/feed.xml"
+          >RSS feed</a
+        >
+        uses the past 40 days of first deposits across twelve journal ISSNs from
+        <a href="https://www.crossref.org/">Crossref</a>. Entries can precede
+        final publication. Some notices may remain. The device watch list saves
+        up to 25 phrases in browser storage. Select one to rerun the filter. RSS
+        is the shared feed. No emails or notifications are sent by the site.
+      </p>
+      <footer>
+        <a href="./">Return to Insights</a> ·
+        <a
+          href="https://github.com/gisbi-kim/robopaper-atlas/tree/atlas-observations"
+          >Observation files</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>
