@@ -156,7 +156,7 @@ def main() -> None:
   download.
 </div>
 
-<a class="dl" href="{XLSX}">📊 Download full Excel <span class="sz">{file_mb:.0f} MB</span></a>
+<a class="dl" href="robopaper_atlas_all.xlsx">📊 Download full Excel <span class="sz">{file_mb:.0f} MB</span></a>
 
 <nav class="toc">
   <span style="font-size:12px; color:#888; padding: 3px 0 3px 2px;">Jump to sheet:</span>

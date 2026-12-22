@@ -189,9 +189,17 @@ metaEl.innerHTML = '<div class="count">Loading…</div><div class="params">fetch
 (async function boot() {
 let DATA;
 try {
-  const res = await fetch('coauthor_network.json?v=2026-10-18');
+  const res = await fetch('coauthor_network.json?v=2026-12-22');
   if (!res.ok) throw new Error('HTTP ' + res.status);
   DATA = await res.json();
+  if (DATA.node_files) {
+    const blocks = await Promise.all(DATA.node_files.map(async file => {
+      const response = await fetch(file);
+      if (!response.ok) throw new Error('Nodes HTTP ' + response.status);
+      return response.json();
+    }));
+    DATA.nodes = blocks.flat();
+  }
   if (DATA.edges_file) {
     const edgeResponse = await fetch(DATA.edges_file);
     if (!edgeResponse.ok) throw new Error('Edges HTTP ' + edgeResponse.status);
@@ -682,7 +690,7 @@ canvas.addEventListener('mousemove', (e) => {
     if (n.top && n.top.length) {
       ttTop.innerHTML = '<b>Top cited papers:</b>'
         + n.top.map(p =>
-            `<span class="pap">• ${escHtml(p.t)} <span class="mc">(${p.y}, ${p.c.toLocaleString()} cites)</span></span>`
+            `<span class="pap">• ${escHtml(p.t)} <span class="mc">(${p.y}, ${p.c == null ? 'N/A' : p.c.toLocaleString() + ' cites'})</span></span>`
           ).join('');
       ttTop.style.display = '';
     } else {

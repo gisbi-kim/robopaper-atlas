@@ -36,7 +36,7 @@ DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 �
 
 ### 저널 업데이트 (2026-12-22)
 
-[추가된 286편](https://gisbi-kim.github.io/robopaper-atlas/explorer.html?q=journal+2026-12-22)에는 Science Robotics 11권 121호 2편과 Crossref에 2026년으로 등록된 권·호 미배정 논문 284편이 포함됩니다. 선공개 논문은 Online first로 표시했습니다. 추후 정식 권·호 배정 시 DOI 기준으로 연도와 서지를 갱신해야 합니다. 이번 변경은 웹 탐색기와 연도별 집계에 반영했으며 신규 인용수는 N/A로 표시합니다. Excel과 공저자 네트워크는 기존 버전입니다.
+[추가된 286편](https://gisbi-kim.github.io/robopaper-atlas/explorer.html?q=journal+2026-12-22)에는 Science Robotics 11권 121호 2편과 Crossref에 2026년으로 등록된 권·호 미배정 논문 284편이 포함됩니다. 선공개 논문은 Online first로 표시했습니다. 추후 정식 권·호 배정 시 DOI 기준으로 연도와 서지를 갱신해야 합니다. 웹 탐색기, 연도별 집계, 통합 Excel과 20개 개별 파일에 반영했습니다. 공저 네트워크에서는 저널 표제와 발행 안내 11건을 제외했습니다.
 
 ### ISMAR 수록 기준 (2026-12-20)
 
@@ -71,7 +71,7 @@ OpenAlex 인용수 3,614건과 초록 키워드 3,600건을 반영했습니다. 
 연도별 venue별 편수 추이. Stacked / Grouped / Line 세 가지 뷰로 토글.
 
 ### 🕸️ [Co-author Network](coauthor_network.html)
-저자 27k+, 공저 엣지 86k+ 인터랙티브 그래프.
+저자 33,469명, 공저 관계 97,183쌍, 커뮤니티 92개 인터랙티브 그래프.
 
 ### 🌐 [Conference Location Globe](https://gisbi-kim.github.io/icra-iros-globe/src/icra_iros_globe.html)
 ICRA / IROS 개최지를 3D 지구본에 시각화 (별도 프로젝트).
@@ -79,7 +79,7 @@ ICRA / IROS 개최지를 3D 지구본에 시각화 (별도 프로젝트).
 ### 📊 [Dataset download](robopaper_atlas_all.xlsx)
 **XLSX** — 5 시트: `summary` / `by_year_pivot` / `by_year_detail` / `top_cited_100` / `papers`
 
-> 인용수는 **Semantic Scholar** 우선(현재 raw metadata 기준 약 97% 커버리지), S2 미색인 paper는 OpenAlex 값으로 폴백합니다. 최종 dedup 데이터의 citation 필드 커버리지는 99.9%입니다. OpenAlex는 Crossref deposited refs만 봐서 보수적이고 (예: ColoRadar 2022 OpenAlex 3 vs S2 93 vs GS 107), CS/robotics 도메인에선 S2가 GS에 가장 가까움.
+> 2026-12-22 기준 전체 114,892건 중 113,353건의 인용수를 갱신했습니다. OpenAlex 99,224건, Semantic Scholar 6,879건, Crossref 7,250건입니다. 695건은 기존 값을 유지했고 844건은 미확인입니다. 출처별 색인 범위가 달라 이전 집계보다 수치가 낮아질 수 있습니다. Excel papers 시트에서 출처, 확인일, 이전 값을 확인할 수 있습니다.
 
 **Word book**: [`word_book.csv`](word_book.csv) (0.3 MB) · [`word_book.json`](word_book.json) (24 MB)
 초록에서 stop word 제외 후 추출한 단어장. CSV는 `word,total_count,num_papers`. JSON은 vocab + per-paper 상위 50 단어 인덱스 — word cloud용.

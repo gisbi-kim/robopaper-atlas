@@ -18,6 +18,9 @@ FRONT_MATTER_EXACT = {
     'editorial', 'frontispiece', 'index', 'contents', 'toc',
     'publication information', 'information for authors',
     'masthead', 'colophon', 'title page',
+    'ieee/asme transactions on mechatronics',
+    'ieee transactions on automation science and engineering',
+    'ieee transactions on automation science and engineering publication information',
 }
 
 # Title starts with one of these phrases — a plain prefix match means the

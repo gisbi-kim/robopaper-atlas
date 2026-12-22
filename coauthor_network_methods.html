@@ -81,8 +81,8 @@
   <li><code>MIN_EDGE_COLLABS = 2</code> — each edge must represent ≥ 2 co-authored papers. Retains repeated collaborations.</li>
 </ul>
 <p>
-  Result: <b>29,411 authors</b> connected by <b>85,807 edges</b> in the exported
-  dataset, rebuilt on 2026-10-18 from 99,756 Atlas papers, including DOI-less CoRL and accepted-programme records. The <code>Edge threshold</code> slider on the viewer further filters
+  Result: <b>33,469 authors</b> connected by <b>97,183 edges</b> in the exported
+  dataset, rebuilt on 2026-12-22 from 114,881 Atlas papers, including DOI-less CoRL and accepted-programme records. The <code>Edge threshold</code> slider on the viewer further filters
   edges at render time (default = 5, i.e. only show pairs who co-wrote 5+ papers).
 </p>
 
@@ -114,8 +114,8 @@
 
 <h3>Step 1 — Detect the mainland with Leiden</h3>
 <p>
-  We extract the <b>giant component at edge weight ≥ 5</b> (6,375 authors
-  connected by 10,284 strong-tie edges) and run the
+  We extract the <b>giant component at edge weight ≥ 5</b> (9,012 authors
+  connected by 14,923 strong-tie edges) and run the
   <a class="ref" href="https://arxiv.org/abs/1810.08473" target="_blank" rel="noopener">Leiden
   algorithm (Traag, Waltman &amp; van Eck, 2019)</a> on it. Leiden is the
   modern successor to
@@ -127,26 +127,10 @@
 </div>
 <p>
   and repairs Louvain's bug where a community can end up internally disconnected.
-  On the mainland we get:
-</p>
-<table>
-  <tr><th>algorithm</th><th>communities</th><th>modularity Q</th><th>agreement</th></tr>
-  <tr><td class="tl">Louvain</td><td>76</td><td>0.9398</td><td rowspan="2" style="vertical-align:middle;">ARI 0.875 · NMI 0.953 — virtually the same partition</td></tr>
-  <tr><td class="tl">Leiden (used)</td><td>83</td><td><b>0.9408</b></td></tr>
-</table>
-<p>
-  A Q above 0.3 is already considered strong community structure; 0.94 is
-  textbook-grade — robotics is an extremely well-clustered field.
-</p>
-
+  The 2026-12-22 run found 80 mainland communities with modularity Q = 0.9239.</p>
 <h3>Step 2 — Label propagation to absorb the fringe</h3>
 <p>
-  The mainland Leiden run only labels 6,375 authors. The remaining 17,431 have
-  only weak ties (edge weight 2–4). We iterate a weighted-majority vote: an
-  unlabelled author joins the community most represented among their
-  co-authors, weighted by collaboration count. Two to three passes converge.
-  15,000+ fringe authors get absorbed into their strongest-connected
-  mainland community.
+  The mainland Leiden run labels 9,012 authors. Each unlabelled author then joins the community with the largest sum of collaboration weights among labelled neighbours. This step assigned another 21,710 authors.
 </p>
 
 <h3>Step 3 — Islands and the misc bucket</h3>
@@ -156,15 +140,15 @@
   never collaborate outward):
 </p>
 <ul>
-  <li><b>Component size ≥ 10</b> → gets its own community id (9 such islands).</li>
-  <li><b>Component size &lt; 10</b> → merged into a single <b>Misc</b> community (1,655 authors, rendered in grey).</li>
+  <li><b>Component size ≥ 10</b> → gets its own community id (11 such islands).</li>
+  <li><b>Component size &lt; 10</b> → merged into a single <b>Misc</b> community (2,618 authors, rendered in grey).</li>
 </ul>
-<p>Final: <b>83 mainland + 9 islands + 1 misc = 93 communities</b>. Every visible node has a community.</p>
+<p>Final: <b>80 mainland + 11 islands + 1 misc = 92 communities</b>. Every visible node has a community.</p>
 
 <h3>Step 4 — Topic labels (TF-IDF on paper titles)</h3>
 <p>
   For each community we concatenate every paper title authored by a member into
-  one document. 93 documents are fed to
+  one document. 92 documents are fed to
   <a class="ref" href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">scikit-learn's
   TF-IDF vectorizer</a>, which scores each word by
 </p>
@@ -199,70 +183,14 @@
 
 <h2>Findings &amp; discussion</h2>
 
-<h3>The robotics community is textbook-modular</h3>
-<p>
-  On the mainland, Leiden finds a partition with modularity <b>Q = 0.94</b>.
-  To calibrate: Q > 0.3 is usually considered "a clear community structure" in
-  the literature; Q > 0.7 is rare outside small engineered networks. Robotics
-  sits right at the high end — labs really are labs. Collaboration happens
-  overwhelmingly inside the group with only occasional cross-community edges
-  (advisor → new appointee, sabbatical, big collaborations, dual appointments).
-</p>
-<p>
-  Size distribution of the 92 non-misc communities:
-</p>
-<table>
-  <tr><th>size band</th><th>count</th><th>rough analogue</th></tr>
-  <tr><td class="tl">500+ authors</td><td>15</td><td>megacity — multi-decade flagship labs with many sub-teams</td></tr>
-  <tr><td class="tl">200–499</td><td>18</td><td>big city — established research groups</td></tr>
-  <tr><td class="tl">100–199</td><td>26</td><td>mid city — active single-PI or small-PI groups</td></tr>
-  <tr><td class="tl">50–99</td><td>12</td><td>town</td></tr>
-  <tr><td class="tl">10–49</td><td>19</td><td>village — niche lab or national-institute group</td></tr>
-  <tr><td class="tl">&lt; 10 (misc)</td><td>1,655 people</td><td>hamlets — one-off or very small teams lumped together</td></tr>
-</table>
-
-<h3>Six degrees of separation — in our data</h3>
-<p>
-  <b>"Six degrees of separation"</b> is the claim that any two people in the
-  world are connected by at most six acquaintance-links. It originated in a
-  1929 short story by Hungarian writer <b>Frigyes Karinthy</b> ("Chains") and
-  was empirically tested by psychologist <b>Stanley Milgram (1967)</b>: letters
-  forwarded hand-to-hand across the US reached their target in a median of 5.2
-  steps. Popular culture knows it as the <i>Kevin Bacon game</i> (actor
-  co-starring distance, median ≈ 3) and the <i>Erdős number</i> (mathematician
-  co-authorship distance, median ≈ 5). Facebook (2011) measured
-  <b>4.7</b> hops between arbitrary users worldwide.
-</p>
-<p>
-  We measured the same quantity on the weight ≥ 2 giant component (22,043
-  authors, 66,866 edges) using 2,000 random node pairs:
-</p>
-<div class="formula">
-mean shortest path = 5.94 hops
-median            = 6
-diameter (2-sweep) ≈ 17 hops
-&nbsp;
-  1 hop:  0.1%
-  2:      0.2%
-  3:      1.9%
-  4:      8.6%  ███
-  5:     26.2%  ██████████
-  6:     34.1%  █████████████
-  7:     18.1%  ███████
-  8:      7.7%  ███
-  9:      2.2%
- 10+:     0.9%</div>
-<p>
-  Robotics researchers are on average <b>6 hops apart</b> — the same "six
-  degrees" Karinthy guessed in 1929 for all of humanity, reproduced within a
-  single research field. The field is a textbook
-  <a class="ref" href="https://en.wikipedia.org/wiki/Watts%E2%80%93Strogatz_model" target="_blank" rel="noopener">small-world
-  network</a>: mostly-local clustering plus a handful of long-range shortcuts.
-  For context, log(22,043) ≈ 9.9, so the observed 5.94 is tighter than what
-  pure-random short-cutting would predict — the hub structure (big labs
-  collaborating widely) pulls everyone closer together.
-</p>
-
+<h3>Community sizes</h3>
+<p>The 91 non-miscellaneous communities cover 30,851 authors. Leiden modularity on the strong-tie mainland was 0.9239.</p>
+<table><tr><th>Authors per community</th><th>Communities</th></tr>
+<tr><td>500+</td><td>22</td></tr><tr><td>200–499</td><td>38</td></tr>
+<tr><td>100–199</td><td>11</td></tr><tr><td>50–99</td><td>6</td></tr>
+<tr><td>10–49</td><td>14</td></tr></table>
+<h3>Distances between authors</h3>
+<p>At the two-paper threshold, the largest connected component contains 30,722 authors and 94,538 edges. We sampled 2,000 pairs of distinct authors uniformly within that component (seed 20261222). The mean unweighted shortest path was 5.73 hops and the median was 6. The result excludes disconnected pairs and depends on the name-matching rules.</p>
 <h3>Why "Show 2nd/3rd degree connections" leaves gaps</h3>
 <p>
   The <i>Show 2nd/3rd degree connections</i> toggle highlights neighbours up
