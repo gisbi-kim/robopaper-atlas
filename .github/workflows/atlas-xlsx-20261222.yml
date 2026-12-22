@@ -1,0 +1,25 @@
+name: Assemble verified Atlas spreadsheets
+on:
+  push:
+    branches: [atlas-xlsx-20261222-26e1dc2]
+    paths: ['workbooks-2026-12-22/**']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join and verify three workbooks on the build branch
+        run: |
+          set -eu
+          cat workbooks-2026-12-22/robopaper_atlas_all.xlsx.part00 workbooks-2026-12-22/robopaper_atlas_all.xlsx.part01 workbooks-2026-12-22/robopaper_atlas_all.xlsx.part02 workbooks-2026-12-22/robopaper_atlas_all.xlsx.part03 workbooks-2026-12-22/robopaper_atlas_all.xlsx.part04 workbooks-2026-12-22/robopaper_atlas_all.xlsx.part05 > robopaper_atlas_all.xlsx
+          echo '26e1dc2ed75f372e37831532b5eabda6a7dc1db665cc7cd6550739f41b38affc  robopaper_atlas_all.xlsx' | sha256sum --check
+          cat workbooks-2026-12-22/ICRA.xlsx.part00 workbooks-2026-12-22/ICRA.xlsx.part01 > by_venue/ICRA.xlsx
+          echo 'f7a94968dd4b3d87fa7399affb0a72788247c46d2539b83549a0cdb9f6c13c8a  by_venue/ICRA.xlsx' | sha256sum --check
+          cat workbooks-2026-12-22/IROS.xlsx.part00 workbooks-2026-12-22/IROS.xlsx.part01 > by_venue/IROS.xlsx
+          echo 'a1fd248f5bbe02182900759fa9aeb3fa4404aa592a071cb2d8238d7a72b9dd9c  by_venue/IROS.xlsx' | sha256sum --check
+          git add robopaper_atlas_all.xlsx by_venue/ICRA.xlsx by_venue/IROS.xlsx
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Assemble and verify Atlas Excel exports'
+          git push origin HEAD:refs/heads/atlas-xlsx-20261222-26e1dc2
