@@ -45,16 +45,8 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
   .card .label { color: #666; font-size: 11px; margin-top: 2px; }
   .venue-card { cursor: pointer; transition: background 0.1s, transform 0.08s; }
   .venue-card:hover { background: #fafafa; transform: translateY(-1px); }
-  .venue-card.solo { background: #f0f7ff; border-color: #1f77b4; }
   .card.dim { opacity: 0.45; }
 
-  .venue-filters {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-    gap: 4px 14px; padding: 8px 12px; margin-bottom: 10px;
-    background: #fafafa; border: 1px solid #eee; border-radius: 6px;
-  }
-  .venue-filters label { font-size: 13px; color: #444; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-  .venue-filters label .since { color: #999; font-size: 11px; }
   .card.v-icra { border-top: 3px solid #1f77b4; }
   .card.v-iros { border-top: 3px solid #ff7f0e; }
   .card.v-ral { border-top: 3px solid #2ca02c; }
@@ -175,7 +167,7 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
-<script defer fetchpriority="high" src="aprl/locale.js?v=explorer-fast"></script>
+<script defer fetchpriority="high" src="aprl/locale.js?v=venue-groups"></script>
 <script defer fetchpriority="high" src="aprl/atlas.js"></script>
 <style>
   body[data-page="explorer"] {
@@ -183,21 +175,74 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
     --pad: max(22px, (100vw - var(--explorer-width)) / 2);
   }
   .aprl :is(.strip, .mainline) { max-width: calc(var(--explorer-width) + 44px); }
-  .summary + .summary { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .venue-filters { gap: 8px 12px; }
-  .venue-filters label { flex-wrap: wrap; row-gap: 0; }
-  .venue-filters .since { white-space: nowrap; }
-  @media (min-width: 1380px) {
-    .venue-filters { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .venue-zones {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 14px; margin: 14px 0 16px;
   }
-  @media (max-width: 1220px) {
-    .summary + .summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .venue-zone {
+    --zone-ink: var(--aprl-brand-ink); --zone-fill: #edf5ff;
+    --zone-line: #ccdff9; --cols: 4;
+    min-width: 0; padding: 12px 14px 14px; border-radius: 16px;
+    border: 1px solid var(--zone-line); background: var(--zone-fill);
   }
-  @media (max-width: 840px) {
-    .summary + .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .venue-zone.journals {
+    --zone-ink: #994109; --zone-fill: #fff5ed; --zone-line: #f4dbc5; --cols: 6;
   }
-  @media (max-width: 610px) {
-    .summary + .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zone-head, .zone-head h2, .zone-check {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .zone-head { justify-content: space-between; margin-bottom: 10px; }
+  .zone-head h2 { margin: 0; color: var(--zone-ink); font-size: 15px; }
+  .zone-count {
+    font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums;
+    border-left: 1px solid var(--zone-line); padding-left: 9px; line-height: 1.2;
+  }
+  .zone-only {
+    font-size: 12px; font-weight: 600; color: var(--zone-ink); cursor: pointer;
+    border: 1px solid var(--zone-line); border-radius: 8px; padding: 5px 10px; background: white;
+  }
+  .zone-only:hover, .zone-only[aria-pressed="true"] {
+    background: var(--zone-ink); border-color: var(--zone-ink); color: white;
+  }
+  .venue-zone .summary, .venue-choices {
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 8px;
+    margin: 0;
+  }
+  .venue-zone .summary .venue-card {
+    padding: 9px 10px; color: var(--ink); text-align: left; line-height: 1.45;
+    border-radius: 10px; box-shadow: 0 1px 3px rgba(27, 34, 60, 0.04);
+  }
+  .venue-card > span { display: block; }
+  .venue-zone .venue-card.solo { background: white; outline: 2px solid var(--zone-ink); }
+  .venue-zone .venue-card:hover { opacity: 1; transform: translateY(-1px); }
+  .venue-zones.filters { margin: 0 0 14px; }
+  .filters .venue-zone { padding: 10px 12px; border-radius: 11px; }
+  .filters label {
+    display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer;
+  }
+  .filters input { margin: 0; flex-shrink: 0; accent-color: var(--zone-ink); }
+  .filters .zone-check { color: var(--zone-ink); font-weight: 700; margin-bottom: 8px; }
+  .zone-check small { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .venue-choices .since { font-size: 11px; color: var(--mute); white-space: nowrap; }
+  @media (min-width: 1200px) and (max-width: 1359px), (max-width: 767px) {
+    .venue-choices label { flex-wrap: wrap; gap: 0 4px; font-size: 12px; }
+    .venue-choices .since { font-size: 10px; }
+    .venue-zone .summary .venue-card { padding: 8px; }
+  }
+  @media (min-width: 701px) and (max-width: 1199px) {
+    .venue-zone { --cols: 2; }
+    .venue-zone.journals { --cols: 3; }
+  }
+  @media (max-width: 700px) {
+    .venue-zones { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .venue-zone, .venue-zone.journals { --cols: 4; padding: 10px; }
+  }
+  @media (max-width: 510px) {
+    .venue-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .venue-zone .summary { gap: 5px; }
+    .venue-zone .summary .venue-card { padding: 6px 2px; text-align: center; }
+    .venue-zone .summary .num { font-size: clamp(14px, 4vw, 16px); }
+    .venue-card .label span { display: block; font-size: 10px; }
   }
   .venue-key {
     display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 18px;
@@ -247,29 +292,7 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
   <div class="card"><div class="num" id="c-maxcite">-</div><div class="label">Max citations</div></div>
   <div class="card"><div class="num" id="c-meancite">-</div><div class="label">Mean citations</div></div>
 </div>
-<!-- Row 2: per-venue cards (each with its own colour stripe) -->
-<div class="summary">
-  <div class="card v-icra venue-card" data-venue-id="icra" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-icra">-</div><div class="label">ICRA (1984~)</div></div>
-  <div class="card v-iros venue-card" data-venue-id="iros" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-iros">-</div><div class="label">IROS (1988~)</div></div>
-  <div class="card v-ral venue-card" data-venue-id="ral" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-ral">-</div><div class="label">RA-L (2016~)</div></div>
-  <div class="card v-tro venue-card" data-venue-id="tro" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-tro">-</div><div class="label">T-RO (2004~)</div></div>
-  <div class="card v-rss venue-card" data-venue-id="rss" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-rss">-</div><div class="label">RSS (2005~)</div></div>
-  <div class="card v-ijrr venue-card" data-venue-id="ijrr" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-ijrr">-</div><div class="label">IJRR (1982~)</div></div>
-  <div class="card v-scirob venue-card" data-venue-id="scirob" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-scirob">-</div><div class="label">Sci-Rob (2016~)</div></div>
-  <div class="card v-soro venue-card" data-venue-id="soro" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-soro">-</div><div class="label">SoRo (2014~)</div></div>
-  <div class="card v-tmech venue-card" data-venue-id="tmech" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-tmech">-</div><div class="label">T-Mech (1996~)</div></div>
-  <div class="card v-tfr venue-card" data-venue-id="tfr" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-tfr">-</div><div class="label">T-FR (2024~)</div></div>
-  <div class="card v-rap venue-card" data-venue-id="rap" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-rap">-</div><div class="label">RA-P (2025~)</div></div>
-  <div class="card v-tase venue-card" data-venue-id="tase" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-tase">-</div><div class="label">T-ASE (2004~)</div></div>
-  <div class="card v-ram venue-card" data-venue-id="ram" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-ram">-</div><div class="label">RAM (1994~)</div></div>
-  <div class="card v-corl venue-card" data-venue-id="corl" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-corl">-</div><div class="label">CoRL (2017~)</div></div>
-  <div class="card v-isparo venue-card" data-venue-id="isparo" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-isparo">-</div><div class="label">iSpaRo (2024~)</div></div>
-  <div class="card v-ssrr venue-card" data-venue-id="ssrr" title="Click to solo this venue (click again to restore all)"><div class="num" id="c-ssrr">-</div><div class="label">SSRR (2004~)</div></div>
-  <div class="card v-hri venue-card" data-venue-id="hri" title="ACM/IEEE International Conference on Human-Robot Interaction. Click to solo this venue (click again to restore all)"><div class="num" id="c-hri">-</div><div class="label">HRI (2006~)</div></div>
-  <div class="card v-ismar venue-card" data-venue-id="ismar" title="IEEE International Symposium on Mixed and Augmented Reality. Click to solo this venue (click again to restore all)"><div class="num" id="c-ismar">-</div><div class="label">ISMAR (2002~)</div></div>
-  <div class="card v-auro venue-card" data-venue-id="auro" title="Autonomous Robots. Click to solo this venue (click again to restore all)"><div class="num" id="c-auro">-</div><div class="label">AuRo (1994~)</div></div>
-  <div class="card v-ras venue-card" data-venue-id="ras" title="Robotics and Autonomous Systems. Click to solo this venue (click again to restore all)"><div class="num" id="c-ras">-</div><div class="label">RAS (1988~)</div></div>
-</div>
+<div id="venue-overview" class="venue-zones"></div>
 
 <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
   <button id="btn-compare" class="toggle-btn">+ Compare mode</button>
@@ -281,28 +304,7 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
 
 <div class="wrap">
   <h2>Filters <span class="zone-label" id="zone-label-a" style="display:none;">A</span></h2>
-  <div class="venue-filters">
-      <label><input type="checkbox" id="f-icra" checked> ICRA <span class="since">(1984~)</span></label>
-      <label><input type="checkbox" id="f-iros" checked> IROS <span class="since">(1988~)</span></label>
-      <label><input type="checkbox" id="f-ral" checked> RA-L <span class="since">(2016~)</span></label>
-      <label><input type="checkbox" id="f-tro" checked> T-RO <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-rss" checked> RSS <span class="since">(2005~)</span></label>
-      <label><input type="checkbox" id="f-ijrr" checked> IJRR <span class="since">(1982~)</span></label>
-      <label><input type="checkbox" id="f-scirob" checked> Sci-Rob <span class="since">(2016~)</span></label>
-      <label><input type="checkbox" id="f-soro" checked> SoRo <span class="since">(2014~)</span></label>
-      <label><input type="checkbox" id="f-tmech" checked> T-Mech <span class="since">(1996~)</span></label>
-      <label><input type="checkbox" id="f-tfr" checked> T-FR <span class="since">(2024~)</span></label>
-      <label><input type="checkbox" id="f-rap" checked> RA-P <span class="since">(2025~)</span></label>
-      <label><input type="checkbox" id="f-tase" checked> T-ASE <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-ram" checked> RAM <span class="since">(1994~)</span></label>
-      <label><input type="checkbox" id="f-corl" checked> CoRL <span class="since">(2017~)</span></label>
-      <label><input type="checkbox" id="f-isparo" checked> iSpaRo <span class="since">(2024~)</span></label>
-      <label><input type="checkbox" id="f-ssrr" checked> SSRR <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-hri" checked> HRI <span class="since">(2006~)</span></label>
-      <label><input type="checkbox" id="f-ismar" checked> ISMAR <span class="since">(2002~)</span></label>
-      <label title="Autonomous Robots"><input type="checkbox" id="f-auro" checked> AuRo <span class="since">(1994~)</span></label>
-      <label title="Robotics and Autonomous Systems"><input type="checkbox" id="f-ras" checked> RAS <span class="since">(1988~)</span></label>
-  </div>
+  <div id="venue-options" class="venue-zones filters"></div>
   <div class="controls">
     <label>Year
       <input type="number" id="f-year-from" min="1984" max="2026" value="1984">
@@ -332,28 +334,7 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
 
 <div class="wrap" id="filter-b-wrap" style="display:none;">
   <h2>Filters <span class="zone-label b">B</span></h2>
-  <div class="venue-filters">
-      <label><input type="checkbox" id="f-icra-b" checked> ICRA <span class="since">(1984~)</span></label>
-      <label><input type="checkbox" id="f-iros-b" checked> IROS <span class="since">(1988~)</span></label>
-      <label><input type="checkbox" id="f-ral-b" checked> RA-L <span class="since">(2016~)</span></label>
-      <label><input type="checkbox" id="f-tro-b" checked> T-RO <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-rss-b" checked> RSS <span class="since">(2005~)</span></label>
-      <label><input type="checkbox" id="f-ijrr-b" checked> IJRR <span class="since">(1982~)</span></label>
-      <label><input type="checkbox" id="f-scirob-b" checked> Sci-Rob <span class="since">(2016~)</span></label>
-      <label><input type="checkbox" id="f-soro-b" checked> SoRo <span class="since">(2014~)</span></label>
-      <label><input type="checkbox" id="f-tmech-b" checked> T-Mech <span class="since">(1996~)</span></label>
-      <label><input type="checkbox" id="f-tfr-b" checked> T-FR <span class="since">(2024~)</span></label>
-      <label><input type="checkbox" id="f-rap-b" checked> RA-P <span class="since">(2025~)</span></label>
-      <label><input type="checkbox" id="f-tase-b" checked> T-ASE <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-ram-b" checked> RAM <span class="since">(1994~)</span></label>
-      <label><input type="checkbox" id="f-corl-b" checked> CoRL <span class="since">(2017~)</span></label>
-      <label><input type="checkbox" id="f-isparo-b" checked> iSpaRo <span class="since">(2024~)</span></label>
-      <label><input type="checkbox" id="f-ssrr-b" checked> SSRR <span class="since">(2004~)</span></label>
-      <label><input type="checkbox" id="f-hri-b" checked> HRI <span class="since">(2006~)</span></label>
-      <label><input type="checkbox" id="f-ismar-b" checked> ISMAR <span class="since">(2002~)</span></label>
-      <label title="Autonomous Robots"><input type="checkbox" id="f-auro-b" checked> AuRo <span class="since">(1994~)</span></label>
-      <label title="Robotics and Autonomous Systems"><input type="checkbox" id="f-ras-b" checked> RAS <span class="since">(1988~)</span></label>
-  </div>
+  <div id="venue-options-b" class="venue-zones filters"></div>
   <div class="controls">
     <label>Year
       <input type="number" id="f-year-from-b" min="1984" max="2026" value="1984">
@@ -571,6 +552,23 @@ const YMIN = 1984, YMAX = 2026;
 const VENUE_COLOR = {"ICRA": "#1f77b4", "IROS": "#ff7f0e", "RA-L": "#2ca02c", "T-RO": "#d62728", "RSS": "#9467bd", "IJRR": "#8c564b", "Sci-Rob": "#17becf", "SoRo": "#e377c2", "T-Mech": "#bcbd22", "T-FR": "#7f7f7f", "RA-P": "#d4a017", "T-ASE": "#2c8c8c", "RAM": "#3f51b5", "CoRL": "#880e4f", "iSpaRo": "#5e548e", "SSRR": "#00695c", "HRI": "#b34720", "ISMAR": "#a32670", "Autonomous Robots": "#7851a9", "Robotics and Autonomous Systems": "#036b92"};
 const VENUES      = ["ICRA", "IROS", "RA-L", "T-RO", "RSS", "IJRR", "Sci-Rob", "SoRo", "T-Mech", "T-FR", "RA-P", "T-ASE", "RAM", "CoRL", "iSpaRo", "SSRR", "HRI", "ISMAR", "Autonomous Robots", "Robotics and Autonomous Systems"];
 const VENUE_IDS   = {"ICRA": "icra", "IROS": "iros", "RA-L": "ral", "T-RO": "tro", "RSS": "rss", "IJRR": "ijrr", "Sci-Rob": "scirob", "SoRo": "soro", "T-Mech": "tmech", "T-FR": "tfr", "RA-P": "rap", "T-ASE": "tase", "RAM": "ram", "CoRL": "corl", "iSpaRo": "isparo", "SSRR": "ssrr", "HRI": "hri", "ISMAR": "ismar", "Autonomous Robots": "auro", "Robotics and Autonomous Systems": "ras"};  // venue label → id-suffix (e.g. 'RA-L' → 'ral')
+
+// One presentation order for the cards and both filters. Keep VENUES in its
+// original order for chart comparisons, cached results and shared URLs.
+const venueGroups = [
+  {
+    id: 'conferences', title: 'Conference papers', only: 'Conferences only', all: 'All conferences',
+    entries: [['ICRA', 1984], ['IROS', 1988], ['RSS', 2005], ['CoRL', 2017],
+      ['iSpaRo', 2024], ['SSRR', 2004], ['HRI', 2006], ['ISMAR', 2002]],
+  },
+  {
+    id: 'journals', title: 'Journal papers', only: 'Journals only', all: 'All journals',
+    entries: [['RA-L', 2016], ['T-RO', 2004], ['IJRR', 1982], ['Sci-Rob', 2016],
+      ['SoRo', 2014], ['T-Mech', 1996], ['T-FR', 2024], ['RA-P', 2025],
+      ['T-ASE', 2014], ['RAM', 1994], ['Autonomous Robots', 1994],
+      ['Robotics and Autonomous Systems', 1988]],
+  },
+];
 
 const recencyScores = new WeakMap();
 function paperRecencyScore(r) {
@@ -924,6 +922,10 @@ function renderStats(total = state.filtered.length, readyStats = null) {
   for (const v of VENUES) {
     const el = document.getElementById('c-' + VENUE_IDS[v]);
     if (el) el.textContent = stats.counts[v].toLocaleString();
+  }
+  for (const group of venueGroups) {
+    const count = group.entries.reduce((n, [v]) => n + stats.counts[v], 0);
+    document.getElementById('count-' + group.id).textContent = count.toLocaleString();
   }
   if (stats.citationCount === 0) {
     document.getElementById('c-maxcite').textContent = '-';
@@ -1383,6 +1385,7 @@ function applyFilters(resetPage = true, updateUrl = true) {
   for (const v of VENUES) {
     state.venueFilter[v] = document.getElementById('f-' + VENUE_IDS[v]).checked;
   }
+  syncVenueSelection(state.venueFilter, '');
   state.minCite = parseInt(document.getElementById('f-mincite').value) || 0;
   state.titleTerms = [
     document.getElementById('f-title-1').value,
@@ -1522,40 +1525,97 @@ document.querySelectorAll('th[data-sort]').forEach(th => {
   });
 });
 
-// Venue cards: click to solo (= only that venue checked), click again to restore all.
-function syncVenueCardStyles() {
-  const checked = {};
-  for (const v of VENUES) checked[v] = document.getElementById('f-' + VENUE_IDS[v]).checked;
-  const checkedList = VENUES.filter(v => checked[v]);
-  const isSoloed = checkedList.length === 1;
-  document.querySelectorAll('.venue-card').forEach(card => {
-    const vid = card.dataset.venueId;
-    // Map id-suffix back to label for state lookup
-    const label = VENUES.find(v => VENUE_IDS[v] === vid);
-    card.classList.toggle('solo', isSoloed && checked[label]);
-    card.classList.toggle('dim', !checked[label] && checkedList.length < VENUES.length);
-  });
+const venueNames = {
+  HRI: 'ACM/IEEE International Conference on Human-Robot Interaction',
+  ISMAR: 'IEEE International Symposium on Mixed and Augmented Reality',
+};
+function venueCard([name, since]) {
+  const id = VENUE_IDS[name];
+  const fullName = venueNames[name] || (venueAliases[name] && name);
+  const hint = (fullName ? fullName + '. ' : '') + 'Click to solo this venue (click again to restore all)';
+  return `<button type="button" class="card v-${id} venue-card" data-venue-id="${id}" title="${hint}">
+    <span class="num" id="c-${id}">-</span>
+    <span class="label">${venueAliases[name] || name} <span>(${since}~)</span></span>
+  </button>`;
 }
-document.querySelectorAll('.venue-card').forEach(card => {
-  card.addEventListener('click', () => {
-    const vid = card.dataset.venueId;
-    const targetId = 'f-' + vid;
-    const allBoxes = VENUES.map(v => document.getElementById('f-' + VENUE_IDS[v]));
-    const isSoloed = allBoxes.every(cb => cb.checked === (cb.id === targetId));
-    if (isSoloed) {
-      allBoxes.forEach(cb => cb.checked = true);     // toggle off → restore all
-    } else {
-      allBoxes.forEach(cb => cb.checked = (cb.id === targetId));  // solo
+
+function buildVenueZones() {
+  const cards = document.getElementById('venue-overview');
+  cards.innerHTML = venueGroups.map(g => `
+    <section class="venue-zone ${g.id}" aria-labelledby="heading-${g.id}">
+      <div class="zone-head">
+        <h2 id="heading-${g.id}">${g.title}<span class="zone-count" id="count-${g.id}">-</span></h2>
+        <button type="button" class="zone-only" id="only-${g.id}">${g.only}</button>
+      </div>
+      <div class="summary">${g.entries.map(venueCard).join('')}</div>
+    </section>`).join('');
+  for (const suffix of ['', '-b']) {
+    const options = document.getElementById('venue-options' + suffix);
+    options.innerHTML = venueGroups.map(g => `
+      <div class="venue-zone ${g.id}" role="group" aria-labelledby="label-${g.id}${suffix}">
+        <label class="zone-check">
+          <input type="checkbox" id="select-${g.id}${suffix}" checked>
+          <span id="label-${g.id}${suffix}">${g.all}</span><small></small>
+        </label>
+        <div class="venue-choices">${g.entries.map(([v, since]) => `
+          <label title="${venueNames[v] || v}">
+            <input type="checkbox" id="f-${VENUE_IDS[v]}${suffix}" checked>
+            ${venueAliases[v] || v} <span class="since">(${since}~)</span>
+          </label>`).join('')}
+        </div>
+      </div>`).join('');
+    for (const group of venueGroups) {
+      document.getElementById('select-' + group.id + suffix).onchange = event => {
+        for (const [v] of group.entries) {
+          document.getElementById('f-' + VENUE_IDS[v] + suffix).checked = event.target.checked;
+        }
+        if (suffix) applyFiltersB();
+        else applyFilters();
+      };
     }
-    syncVenueCardStyles();
-    applyFilters(true, true);
-  });
-});
-// Keep card highlight in sync when user toggles checkboxes manually.
-VENUES.forEach(v => {
-  const cb = document.getElementById('f-' + VENUE_IDS[v]);
-  if (cb) cb.addEventListener('change', syncVenueCardStyles);
-});
+  }
+  for (const group of venueGroups) {
+    document.getElementById('only-' + group.id).onclick = () =>
+      toggleVenues(group.entries.map(([v]) => VENUE_IDS[v]));
+  }
+  for (const card of cards.querySelectorAll('.venue-card')) {
+    card.onclick = () => toggleVenues([card.dataset.venueId]);
+  }
+}
+
+function toggleVenues(ids) {
+  const boxes = VENUES.map(v => document.getElementById('f-' + VENUE_IDS[v]));
+  const targets = new Set(ids.map(id => 'f-' + id));
+  const restore = boxes.every(box => box.checked === targets.has(box.id));
+  for (const box of boxes) box.checked = restore || targets.has(box.id);
+  applyFilters();
+}
+
+function syncVenueSelection(selected, suffix) {
+  const total = VENUES.filter(v => selected[v]).length;
+  for (const group of venueGroups) {
+    const size = group.entries.length;
+    const count = group.entries.filter(([v]) => selected[v]).length;
+    const master = document.getElementById('select-' + group.id + suffix);
+    master.checked = count === size;
+    master.indeterminate = count > 0 && count < size;
+    master.parentElement.querySelector('small').textContent = `${count}/${size}`;
+    if (suffix) continue;
+    const only = document.getElementById('only-' + group.id);
+    const active = count === size && total === size;
+    if (only.getAttribute('aria-pressed') !== String(active)) {
+      only.setAttribute('aria-pressed', String(active));
+      only.textContent = active ? 'All venues' : group.only;
+    }
+    for (const [v] of group.entries) {
+      const card = document.getElementById('c-' + VENUE_IDS[v]).parentElement;
+      card.classList.toggle('solo', total === 1 && selected[v]);
+      card.classList.toggle('dim', !selected[v]);
+      card.setAttribute('aria-pressed', String(total === 1 && selected[v]));
+    }
+  }
+}
+buildVenueZones();
 
 function goToPage(page) {
   state.page = Math.max(1, page);
@@ -1604,6 +1664,7 @@ function applyFiltersB(updateUrl = true, redraw = true) {
   for (const v of VENUES) {
     state.filterB.venueFilter[v] = document.getElementById('f-' + VENUE_IDS[v] + '-b').checked;
   }
+  syncVenueSelection(state.filterB.venueFilter, '-b');
   state.filterB.minCite = parseInt(document.getElementById('f-mincite-b').value) || 0;
   state.filterB.titleTerms = [
     document.getElementById('f-title-1-b').value,
@@ -1747,7 +1808,6 @@ async function loadOriginals() {
 async function startExplorer() {
   overview = window.explorerOverview;
   applyFilters(false, false);
-  syncVenueCardStyles();
   syncURL();
   const canPreview = overview && filterCacheKey(state, state.sortKey, state.sortDesc) === defaultKey
     && state.page === 1 && state.pageSize <= overview.first.length && !state.compareMode

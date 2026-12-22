@@ -25,6 +25,10 @@ const { unpackCatalog, comparePapers, summarize, countByYear, citationStats, ven
 const { ALL, WB_VOCAB, WB_PAPERS, REFRESH_ABSTRACTS, VENUES, YMIN, YMAX,
   journalBatch20261222, ramDecember2026 } = run('({ALL, WB_VOCAB, WB_PAPERS, REFRESH_ABSTRACTS, ' +
     'VENUES, YMIN, YMAX, journalBatch20261222, ramDecember2026})');
+// Each paper is counted once, under its primary venue, in the grouped UI.
+const groupedVenues = run("venueGroups.flatMap(group => group.entries.map(([venue]) => venue))");
+assert.deepEqual([...groupedVenues].sort(), [...VENUES].sort(),
+  'Assign every Explorer venue to exactly one conference or journal group');
 assert(ALL.length && ALL.every(r => VENUES.includes(r[0]) && r[1] >= YMIN && r[1] <= YMAX && r[4] >= 0),
   'Check venues, dates and counts before generating a full-catalog preview');
 const sorted = ALL.slice().sort((a, b) => comparePapers(a, b, 'cites', true));
