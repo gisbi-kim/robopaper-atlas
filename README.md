@@ -61,7 +61,8 @@ OpenAlex 인용수 3,614건과 초록 키워드 3,600건을 반영했습니다. 
 - **연도 범위** / **venue** / **최소 인용수** / **제목·저자 검색** 복합 필터
 - 모든 컬럼(venue, year, cites 등) **클릭 정렬**
 - 페이지당 50 ~ 10,000 선택 가능한 페이지네이션
-- 결과에 연동되는 **stacked bar chart** (연도별 편수) + **scatter plot** (연도 × 인용수)
+- 연도별 논문 수를 누적 막대와 학회·저널별 선 그래프로 비교
+- **학회·저널 비교** 차트 7개를 화면 너비에 따라 한 줄에 1~4개씩 표시. 축과 필터에서 AuRo는 Autonomous Robots, RAS는 Robotics and Autonomous Systems를 뜻하며, 막대에 마우스를 올리면 전체 이름과 수치를 확인할 수 있습니다.
 - 필터 결과의 **h-index / i10 / 인용수 히스토그램** (저자 검색 + 연도 범위로 개인 scientometrics)
 - 필터 결과 초록에서 추출한 **word cloud** (저자나 연도 구간의 주제 키워드 확인)
 - 제목에 마우스 hover → **초록 미리보기 툴팁** (OpenAlex on-demand fetch)

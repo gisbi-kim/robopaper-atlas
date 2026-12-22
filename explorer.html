@@ -177,6 +177,56 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
 <link rel="stylesheet" href="aprl/atlas.css">
 <script defer fetchpriority="high" src="aprl/locale.js?v=explorer-fast"></script>
 <script defer fetchpriority="high" src="aprl/atlas.js"></script>
+<style>
+  body[data-page="explorer"] {
+    --explorer-width: 1800px;
+    --pad: max(22px, (100vw - var(--explorer-width)) / 2);
+  }
+  .aprl :is(.strip, .mainline) { max-width: calc(var(--explorer-width) + 44px); }
+  .summary + .summary { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .venue-filters { gap: 8px 12px; }
+  .venue-filters label { flex-wrap: wrap; row-gap: 0; }
+  .venue-filters .since { white-space: nowrap; }
+  @media (min-width: 1380px) {
+    .venue-filters { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1220px) {
+    .summary + .summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+  @media (max-width: 840px) {
+    .summary + .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 610px) {
+    .summary + .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .venue-key {
+    display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 18px;
+    font-size: 12px; color: var(--mute);
+  }
+  .venue-key b { margin-right: 4px; }
+  .venue-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 26px 24px; }
+  .vcol { display: flex; flex-direction: column; min-width: 0; grid-column: span 3; }
+  .vcol:nth-child(n+5) { grid-column: span 4; }
+  .vcol h3 {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    min-height: 28px; font-size: 14px; margin: 0 0 4px; color: var(--ink);
+  }
+  .vcol .desc { color: var(--mute); font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+  .vcol .canv { position: relative; height: calc(60px + 18px * var(--venue-count, 20)); margin-top: auto; }
+  .vcol canvas { max-height: none; }
+  @media (max-width: 1599px) {
+    .vcol { grid-column: span 4; }
+    .vcol:nth-child(n+4) { grid-column: span 6; }
+  }
+  @media (max-width: 1199px) {
+    .vcol:nth-child(n) { grid-column: span 6; }
+    .vcol:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 819px) {
+    .venue-grid { grid-template-columns: minmax(0, 1fr); }
+    .vcol:nth-child(n) { grid-column: 1; }
+  }
+</style>
 </head>
 <body data-page="explorer">
 
@@ -250,8 +300,8 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
       <label><input type="checkbox" id="f-ssrr" checked> SSRR <span class="since">(2004~)</span></label>
       <label><input type="checkbox" id="f-hri" checked> HRI <span class="since">(2006~)</span></label>
       <label><input type="checkbox" id="f-ismar" checked> ISMAR <span class="since">(2002~)</span></label>
-      <label><input type="checkbox" id="f-auro" checked> Autonomous Robots <span class="since">(1994~)</span></label>
-      <label><input type="checkbox" id="f-ras" checked> Robotics and Autonomous Systems <span class="since">(1988~)</span></label>
+      <label title="Autonomous Robots"><input type="checkbox" id="f-auro" checked> AuRo <span class="since">(1994~)</span></label>
+      <label title="Robotics and Autonomous Systems"><input type="checkbox" id="f-ras" checked> RAS <span class="since">(1988~)</span></label>
   </div>
   <div class="controls">
     <label>Year
@@ -301,8 +351,8 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
       <label><input type="checkbox" id="f-ssrr-b" checked> SSRR <span class="since">(2004~)</span></label>
       <label><input type="checkbox" id="f-hri-b" checked> HRI <span class="since">(2006~)</span></label>
       <label><input type="checkbox" id="f-ismar-b" checked> ISMAR <span class="since">(2002~)</span></label>
-      <label><input type="checkbox" id="f-auro-b" checked> Autonomous Robots <span class="since">(1994~)</span></label>
-      <label><input type="checkbox" id="f-ras-b" checked> Robotics and Autonomous Systems <span class="since">(1988~)</span></label>
+      <label title="Autonomous Robots"><input type="checkbox" id="f-auro-b" checked> AuRo <span class="since">(1994~)</span></label>
+      <label title="Robotics and Autonomous Systems"><input type="checkbox" id="f-ras-b" checked> RAS <span class="since">(1988~)</span></label>
   </div>
   <div class="controls">
     <label>Year
@@ -364,14 +414,11 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
     </span>
   </h2>
 
-  <!-- max 3 columns per row — with 4 charts this naturally wraps 3+1 -->
-  <style>
-    .vcol { display: flex; flex-direction: column; }
-    .vcol h3 { font-size: 13px; margin: 0 0 4px; color: #333; min-height: 32px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-    .vcol .desc { color: #888; font-size: 11px; margin-bottom: 6px; min-height: 30px; line-height: 1.45; }
-    .vcol .canv { position: relative; height: 220px; margin-top: auto; }
-  </style>
-  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+  <div class="venue-key" translate="no">
+    <span><b class="venue-AUTONOMOUSROBOTS">AuRo</b> Autonomous Robots</span>
+    <span><b class="venue-ROBOTICSANDAUTONOMOUSSYSTEMS">RAS</b> Robotics and Autonomous Systems</span>
+  </div>
+  <div class="venue-grid">
 
     <div class="vcol">
       <h3>1 · Total citations</h3>
@@ -1013,6 +1060,33 @@ function renderBarChart() {
 
 let vtotChart, vavgChart, vmedChart, vhChart, vtopkChart, vauthChart, vpagesChart;
 
+// Short axis labels match the venue cards. Chart data and tooltips retain full names.
+const venueAliases = { 'Autonomous Robots': 'AuRo', 'Robotics and Autonomous Systems': 'RAS' };
+document.querySelector('.venue-grid').style.setProperty('--venue-count', VENUES.length);
+const compactCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 });
+function venueScales(xTitle, formatValue) {
+  return {
+    x: {
+      title: { display: true, text: xTitle }, beginAtZero: true,
+      ticks: {
+        maxRotation: 0, maxTicksLimit: 6, autoSkipPadding: 10,
+        precision: formatValue ? 1 : 0,
+        callback: formatValue || (value => compactCount.format(value)),
+      },
+    },
+    y: {
+      grid: { display: false },
+      ticks: {
+        autoSkip: false, padding: 6, color: '#394665', font: { size: 12 },
+        callback(value) {
+          const venue = this.getLabelForValue(value);
+          return venueAliases[venue] || venue;
+        },
+      },
+    },
+  };
+}
+
 function _venueBar(data, xTitle, formatValue) {
   // data: object venue -> value. Sort venues by value descending.
   const labels = VENUES.slice().sort((a, b) => (data[b] || 0) - (data[a] || 0));
@@ -1032,11 +1106,7 @@ function _venueBar(data, xTitle, formatValue) {
         legend: { display: false },
         tooltip: { callbacks: { label: (ctx) => ' ' + fmt(ctx.raw) } },
       },
-      scales: {
-        x: { title: { display: true, text: xTitle }, beginAtZero: true,
-             ticks: { callback: (v) => fmt(v) } },
-        y: { ticks: { autoSkip: false } },
-      },
+      scales: venueScales(xTitle, formatValue),
     },
   };
 }
@@ -1072,11 +1142,7 @@ function _venueBarWithPin(meanData, sdData, xTitle, formatValue) {
             : ' ±1σ: ' + fmt(ctx.raw[0]) + ' – ' + fmt(ctx.raw[1]),
         } },
       },
-      scales: {
-        x: { title: { display: true, text: xTitle }, beginAtZero: true,
-             ticks: { callback: (v) => fmt(v) } },
-        y: { ticks: { autoSkip: false } },
-      },
+      scales: venueScales(xTitle, formatValue),
     },
   };
 }
