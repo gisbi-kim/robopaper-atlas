@@ -12,16 +12,16 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 114,000+ 편의 제목·저자�
 |---|---|---:|---:|
 | ICRA | DBLP + Crossref proceedings | 1984 | 32,487 |
 | IROS | DBLP + 2026 programme | 1988 | 28,528 |
-| RA-L | DBLP `journals/ral` | 2016 | 11,492 |
-| T-Mech | OpenAlex ISSN `1083-4435` | 1996 | 6,547 |
-| T-RO | DBLP `journals/trob` | 2004 | 3,628 |
-| IJRR | DBLP `journals/ijrr` | 1982 | 2,833 |
+| RA-L | DBLP `journals/ral` | 2016 | 11,601 |
+| T-Mech | OpenAlex ISSN `1083-4435` | 1996 | 6,588 |
+| T-RO | DBLP `journals/trob` | 2004 | 3,643 |
+| IJRR | DBLP `journals/ijrr` | 1982 | 2,843 |
 | RSS | DBLP `conf/rss` | 2005 | 1,682 |
-| Sci-Rob | DBLP `journals/scirobotics` | 2016 | 971 |
-| SoRo | OpenAlex ISSN `2169-5172` | 2014 | 849 |
-| T-FR | OpenAlex ISSN `2997-1101` | 2024 | 126 |
-| RA-P | OpenAlex ISSN `2995-4304` | 2025 | 49 |
-| T-ASE | OpenAlex ISSN `1545-5955` | 2004 | 6,445 |
+| Sci-Rob | DBLP `journals/scirobotics` | 2016 | 973 |
+| SoRo | OpenAlex ISSN `2169-5172` | 2014 | 854 |
+| T-FR | OpenAlex ISSN `2997-1101` | 2024 | 132 |
+| RA-P | OpenAlex ISSN `2995-4304` | 2025 | 50 |
+| T-ASE | OpenAlex ISSN `1545-5955` | 2004 | 6,537 |
 | RAM | DBLP `journals/ram` | 1994 | 1,761 |
 | CoRL | DBLP + PMLR + official 2026 programme | 2017 | 1,944 |
 | iSpaRo | Crossref IEEE proceedings | 2024 | 262 |
@@ -29,10 +29,14 @@ DBLP + Crossref + OpenAlex + Semantic Scholar로 114,000+ 편의 제목·저자�
 | [ISMAR](https://gisbi-kim.github.io/robopaper-atlas/explorer.html?v=ismar) | DBLP + Crossref + ISMAR 프로그램 + OpenAlex | 2002 | 3,615 |
 | SSRR | Crossref + supplied 2026 programme | 2004 | 939 |
 | Autonomous Robots | Springer 논문 목록 + Crossref ISSN `0929-5593` | 1994 | 1,611 |
-| Robotics and Autonomous Systems | Elsevier / Crossref ISSN `0921-8890` | 1988 | 4,525 |
-| **합계** | | 1984 ~ 2026 | **114,606** |
+| Robotics and Autonomous Systems | Elsevier / Crossref ISSN `0921-8890` | 1988 | 4,530 |
+| **합계** | | 1984 ~ 2026 | **114,892** |
 
 DOI + (정규화 제목, 연도) 기반으로 저널↔학회 교차 게재를 병합 (예: RA-L 논문이 ICRA에서 발표된 경우 1개 엔트리).
+
+### 저널 업데이트 (2026-12-22)
+
+[추가된 286편](https://gisbi-kim.github.io/robopaper-atlas/explorer.html?q=journal+2026-12-22)에는 Science Robotics 11권 121호 2편과 Crossref에 2026년으로 등록된 권·호 미배정 논문 284편이 포함됩니다. 선공개 논문은 Online first로 표시했습니다. 추후 정식 권·호 배정 시 DOI 기준으로 연도와 서지를 갱신해야 합니다. 이번 변경은 웹 탐색기와 연도별 집계에 반영했으며 신규 인용수는 N/A로 표시합니다. Excel과 공저자 네트워크는 기존 버전입니다.
 
 ### ISMAR 수록 기준 (2026-12-20)
 
