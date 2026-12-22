@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Co-authorship network — RoboPaper Atlas (local preview)</title>
+<title>Co-authorship network — RoboPaper Atlas</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
@@ -100,8 +100,13 @@
   .slider-row input[type="range"] { flex: 1; }
   .slider-row .val { font-variant-numeric: tabular-nums; min-width: 22px; text-align: right; color: #9ca3af; }
 </style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="network">
 <canvas id="net"></canvas>
 <div class="panel" id="info">
   <a href="index.html" class="home">← RoboPaper Atlas</a>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / HRI / ISMAR / Autonomous Robots / Robotics and Autonomous Systems Papers by Year</title>
+<title>Papers by Year · RoboPaper Atlas</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 24px; background: #fafafa; color: #222; }
@@ -69,11 +69,16 @@
   td.c-ras { color: #036b92; font-variant-numeric: tabular-nums; }
   td.c-total { font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="year">
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
-<h1>ICRA / IROS / RA-L / T-RO / RSS / IJRR / Sci-Rob / SoRo / T-Mech / T-FR / RA-P / T-ASE / RAM / CoRL / iSpaRo / SSRR / HRI / ISMAR / Autonomous Robots / Robotics and Autonomous Systems Papers by Year</h1>
+<h1>Papers by Year</h1>
 <div class="sub" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
   <span>DBLP + Crossref + OpenAlex · 1984 ~ 2026 · 114,892 papers (DOI-deduped)</span>
   <span style="color:#888; text-align:right; line-height:1.4;">
@@ -116,10 +121,10 @@
   <div class="wrap"><canvas id="chart"></canvas></div>
 </div>
 
-<table>
+<div class="atlas-scroll" tabindex="0"><table>
   <thead><tr><th>Year</th><th>ICRA</th><th>IROS</th><th>RA-L</th><th>T-RO</th><th>RSS</th><th>IJRR</th><th>Sci-Rob</th><th>SoRo</th><th>T-Mech</th><th>T-FR</th><th>RA-P</th><th>T-ASE</th><th>RAM</th><th>CoRL</th><th>iSpaRo</th><th>SSRR</th><th>HRI</th><th>ISMAR</th><th>Autonomous Robots</th><th>Robotics and Autonomous Systems</th><th>Total</th></tr></thead>
   <tbody id="tbody"></tbody>
-</table>
+</table></div>
 
 <script>
 // rows: [year, ...counts in VENUES order]

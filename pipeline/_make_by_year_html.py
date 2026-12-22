@@ -83,7 +83,7 @@ HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>__TITLE_STR__</title>
+<title>Papers by Year · RoboPaper Atlas</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 24px; background: #fafafa; color: #222; }
@@ -110,11 +110,16 @@ __CARD_BORDER_CSS__  table { width: 100%; border-collapse: collapse; margin-top:
   th { background: #f4f4f4; font-weight: 600; }
 __CELL_TEXT_CSS__  td.c-total { font-weight: 600; font-variant-numeric: tabular-nums; }
 </style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="year">
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
-<h1>__TITLE_STR__</h1>
+<h1>Papers by Year</h1>
 <div class="sub" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
   <span>DBLP + Crossref + OpenAlex · __YMIN__ ~ __YMAX__ · __TOTAL__ papers (DOI-deduped)</span>
   <span style="color:#888; text-align:right; line-height:1.4;">
@@ -137,10 +142,10 @@ __SUMMARY_CARDS__  <div class="card"><div class="num">__TOTAL__</div><div class=
   <div class="wrap"><canvas id="chart"></canvas></div>
 </div>
 
-<table>
+<div class="atlas-scroll" tabindex="0"><table>
   <thead><tr><th>Year</th>__TABLE_HEAD__<th>Total</th></tr></thead>
   <tbody id="tbody"></tbody>
-</table>
+</table></div>
 
 <script>
 // rows: [year, ...counts in VENUES order]

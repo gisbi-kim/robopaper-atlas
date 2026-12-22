@@ -245,7 +245,7 @@ HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>__TITLE_STR__</title>
+<title>Paper Explorer · RoboPaper Atlas</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
 <style>
@@ -354,11 +354,16 @@ __VENUE_TEXT_CSS__  .venue-also { color: #888; font-weight: 400; font-size: 10px
   .chart-label { font-size: 12px; color: #666; margin-bottom: 6px; text-align: center; }
   #filter-b-wrap { background: #fff8f3; border-color: #ffd7bd; }
 </style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="explorer">
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
-<h1>__TITLE_STR__</h1>
+<h1>Paper Explorer</h1>
 <div style="font-size:12px;color:#6b7280;margin:6px 0">T-RO / CoRL / IJRR citations refreshed 2026-10-17: 7,407 records; unmatched records retain earlier counts or N/A. <a href="pipeline/trio_citations_2026-10-17.json" target="_blank" rel="noopener">Refresh details</a></div>
 <div style="font-size:12px;color:#6b7280;margin:6px 0">RSS citations refreshed 2026-10-17: 1,627 / 1,682 records (Semantic Scholar + OpenAlex fallback); 55 retain earlier counts. <a href="pipeline/rss_citations_2026-10-17.json" target="_blank" rel="noopener">Refresh details</a></div>
 <div class="sub">
@@ -574,7 +579,7 @@ __FILTER_B_CHECKBOXES__  </div>
     Paper list
     <span style="font-weight:normal; color:#888; font-size:12px;">(click column header to sort · "also:..." = same paper also listed in that venue)</span>
   </h2>
-  <table>
+  <div class="atlas-scroll" tabindex="0"><table>
     <colgroup>
       <col class="col-rank"><col class="col-venue"><col class="col-year"><col class="col-pages">
       <col class="col-title"><col class="col-authors"><col class="col-cites">
@@ -591,7 +596,7 @@ __FILTER_B_CHECKBOXES__  </div>
       </tr>
     </thead>
     <tbody id="tbody"></tbody>
-  </table>
+  </table></div>
   <div class="pager">
     <span id="page-info"></span>
     <label>per page

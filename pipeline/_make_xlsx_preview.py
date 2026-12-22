@@ -145,8 +145,12 @@ def main() -> None:
             color: #888; font-size: 11px; }}
   footer a {{ color: #666; }}
 </style>
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="dataset">
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
 <h1>Dataset preview</h1>

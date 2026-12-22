@@ -1,0 +1,74 @@
+/* =========================================================================
+   APRL Brand Color Singleton — Glassy Blue-to-Orange Spectrum
+   Inspired by aprl-goods-briefing and the 3D glossy APRL mascot palette.
+   Change `--aprl-brand` (blue anchor) or `--aprl-brand-warm` (orange anchor)
+   to retune the entire spectrum harmoniously.
+   ========================================================================= */
+:root {
+  --aprl-brand: #1e7cf8;
+  --aprl-brand-warm: #ff7a1a;
+  --aprl-brand-accent: #ffc93c;
+  --aprl-brand-mid: #5b6cf9;
+  --aprl-brand-pink: #f44e77;
+  --aprl-navy: #1b223c;
+
+  /* Auto-derived light-mode scale */
+  --aprl-brand-dark: #1261cb;
+  --aprl-brand-vivid: #1e7cf8;
+  --aprl-brand-ink: #124899;
+  --aprl-brand-soft: #eaf3ff;
+  --aprl-brand-soft-hover: #dbeaff;
+  --aprl-brand-tint: rgba(30, 124, 248, 0.08);
+  --aprl-brand-border: rgba(30, 124, 248, 0.28);
+  --aprl-brand-underline: rgba(30, 124, 248, 0.42);
+  --aprl-brand-shadow: rgba(30, 124, 248, 0.22);
+  --aprl-brand-ring: rgba(30, 124, 248, 0.16);
+
+  --aprl-orange: #ff7a1a;
+  --aprl-orange-dark: #d95b00;
+  --aprl-orange-soft: #fff2e8;
+  --aprl-orange-border: rgba(255, 122, 26, 0.3);
+  --aprl-yellow: #ffc93c;
+  --aprl-yellow-soft: #fff8df;
+  --aprl-pink: #f44e77;
+  --aprl-pink-soft: #ffedf2;
+
+  /* Blue -> Orange Spectrum Gradients */
+  --aprl-spectrum: linear-gradient(120deg, #1e7cf8 0%, #5b6cf9 42%, #ff7a1a 100%);
+  --aprl-spectrum-text: linear-gradient(112deg, #1e7cf8 0%, #5f72b8 42%, #b06f78 68%, #ff7a1a 100%);
+  --aprl-spectrum-bar: linear-gradient(90deg, #1e7cf8 0%, #6a72a6 48%, #ff7a1a 100%);
+  --aprl-spectrum-soft: linear-gradient(135deg, rgba(30, 124, 248, 0.10) 0%, rgba(91, 108, 249, 0.07) 48%, rgba(255, 122, 26, 0.12) 100%);
+  --aprl-spectrum-border: linear-gradient(120deg, rgba(30, 124, 248, 0.38), rgba(255, 122, 26, 0.38));
+
+  /* Glassy Surface Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.74);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
+  --glass-bg-tinted: rgba(244, 247, 253, 0.68);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-outline: rgba(27, 34, 60, 0.08);
+  --glass-outline-strong: rgba(27, 34, 60, 0.14);
+  --glass-blur: blur(16px) saturate(165%);
+  --glass-blur-heavy: blur(22px) saturate(180%);
+  --glass-shadow-sm: 0 4px 16px rgba(27, 34, 60, 0.05), 0 1px 2px rgba(27, 34, 60, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-shadow-md: 0 12px 32px rgba(27, 34, 60, 0.08), 0 2px 6px rgba(27, 34, 60, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-shadow-lg: 0 22px 50px rgba(27, 34, 60, 0.12), 0 0 0 1px rgba(30, 124, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  /* Canvas & Ink */
+  --aprl-canvas: #fafaf8;
+  --aprl-ink: #1b223c;
+  --aprl-ink-muted: #525b76;
+  --aprl-ink-subtle: #7b849e;
+
+  /* Auto-derived dark-mode scale */
+  --aprl-brand-on-dark: color-mix(in srgb, var(--aprl-brand) 52%, #ffffff);
+  --aprl-brand-on-dark-hover: color-mix(in srgb, var(--aprl-brand) 30%, #ffffff);
+  --aprl-brand-on-dark-soft: color-mix(in srgb, var(--aprl-brand) 22%, transparent);
+  --aprl-brand-on-dark-border: color-mix(in srgb, var(--aprl-brand) 56%, #ffffff);
+
+  /* Semantic defaults */
+  --link: var(--aprl-brand);
+  --link-dark: var(--aprl-brand-dark);
+  --nav-accent: var(--aprl-brand);
+  --header-accent: var(--aprl-brand-vivid);
+}

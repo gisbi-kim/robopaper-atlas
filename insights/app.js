@@ -44,7 +44,7 @@ const group = (a, fn) => {
     return [...m].sort((a, b) => b[1] - a[1]);
   };
 const years = Array.from({ length: 43 }, (_, i) => i + 1984),
-  colors = ["#087b72", "#4666b6", "#d67a29", "#9e568f"],
+  colors = ["#1261cb", "#e5670b", "#7552d4", "#14807b"],
   topics = {
     SLAM: "slam|simultaneous localization and mapping",
     Navigation: "navigation|navigating",
@@ -119,7 +119,7 @@ const label = (a, v) => `<label>${a}${v}</label>`,
   select = (k, t, a, v) =>
     label(
       t,
-      `<select name="${k}">${a.map((x) => `<option ${String(x) === String(v) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`,
+      `<select name="${k}">${a.map((x) => `<option value="${esc(x)}" ${String(x) === String(v) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`,
     ),
   btn = (t, key, v, cls = "link") =>
     `<button type="button" class="${cls}" data-key="${key}" data-val="${esc(v)}">${esc(t)}</button>`,
@@ -898,7 +898,7 @@ function mapView(q) {
   )
     .map(([k, path]) => {
       let n = places.get(k)?.length || 0;
-      return `<path d="${path}" stroke="#fff" stroke-width=".55" fill="${q.country === k ? "#e98137" : n ? "hsl(174 58% " + (93 - (68 * Math.log1p(n)) / Math.log1p(max)) + "%)" : "#e2e8ef"}" ${n ? `data-country="${k}"` : ""}><title>${esc(country(k))} · ${num(n)}</title></path>`;
+      return `<path d="${path}" stroke="#fff" stroke-width=".55" fill="${q.country === k ? "#e98137" : n ? "hsl(215 76% " + (93 - (68 * Math.log1p(n)) / Math.log1p(max)) + "%)" : "#e2e8ef"}" ${n ? `data-country="${k}"` : ""}><title>${esc(country(k))} · ${num(n)}</title></path>`;
     })
     .join("")}</svg>`;
   const corp =

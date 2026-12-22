@@ -57,8 +57,12 @@
   }
   .back:hover { color: #38bdf8; }
 </style>
+<link rel="icon" href="aprl/avatar.png">
+<link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/locale.js"></script>
+<script defer src="aprl/atlas.js"></script>
 </head>
-<body>
+<body data-page="methods">
 
 <div class="brand"><a href="index.html">RoboPaper Atlas</a></div>
 <a href="coauthor_network.html" class="back">← Back to the co-author network</a>
@@ -71,8 +75,7 @@
 <h2>The underlying graph</h2>
 <p>
   Authors are nodes. An undirected edge joins two authors if they co-published at
-  least one paper across the 16 venues indexed by the atlas (ICRA · IROS · RA-L ·
-  T-RO · RSS · IJRR · Sci-Rob · SoRo · T-Mech · T-FR · RA-P · T-ASE · RAM · CoRL · iSpaRo · SSRR). Edge weight = <b>how many
+  least one paper across the 20 venues indexed by the atlas. Edge weight = <b>how many
   papers they co-authored together</b>.
 </p>
 <p>Two thresholds prune the graph before visualisation:</p>
@@ -109,7 +112,7 @@
 <h2>Communities — who are the research neighbourhoods?</h2>
 <p>
   A community is a group of authors who collaborate more densely among
-  themselves than with the rest of the network. The atlas discovers 93 of them.
+  themselves than with the rest of the network. The atlas discovers 92 of them.
 </p>
 
 <h3>Step 1 — Detect the mainland with Leiden</h3>
