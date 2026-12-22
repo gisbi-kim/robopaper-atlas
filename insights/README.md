@@ -2,6 +2,8 @@
 
 Serve the repository root over HTTP and open `/insights/`. This page has its own styles, filters, URL hash and compressed data. It does not import any UI code from the main Explorer. Only the landing page links to it.
 
+In Trends, each active topic uses the same color on its card, both chart legends and both plotted series. The scope card is neutral and empty topic fields take no color.
+
 ## Data contracts
 
 * `papers0.gz` and `papers1.gz` contain successive halves of the Explorer in source order. Each record has venue, year, title, authors, citation count or null, DOI, venue list, external URL, citation provider, December batch, and optional track. The concatenated position is the key for the bundled metadata. Preserve positions when adding papers.

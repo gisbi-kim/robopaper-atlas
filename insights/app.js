@@ -45,6 +45,7 @@ const group = (a, fn) => {
   };
 const years = Array.from({ length: 43 }, (_, i) => i + 1984),
   colors = ["#1261cb", "#e5670b", "#7552d4", "#14807b"],
+  seriesColor = (i) => colors[i % colors.length],
   topics = {
     SLAM: "slam|simultaneous localization and mapping",
     Navigation: "navigation|navigating",
@@ -125,7 +126,10 @@ const label = (a, v) => `<label>${a}${v}</label>`,
     `<button type="button" class="${cls}" data-key="${key}" data-val="${esc(v)}">${esc(t)}</button>`,
   box = (t, h) => `<section class="box"><h3>${t}</h3>${h}</section>`,
   stats = (xs) =>
-    `<div class="stats">${xs.map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join("")}</div>`,
+    `<div class="stats">${xs.map(([k, v, accent]) => {
+      const border = accent ? ` style="border-top: 3px solid ${accent}"` : "";
+      return `<div class="stat"${border}><small>${k}</small><b>${v}</b></div>`;
+    }).join("")}</div>`,
   table = (heads, rows) =>
     rows.length
       ? `<div class="scroll"><table><thead><tr>${heads.map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c ?? "—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
@@ -149,7 +153,7 @@ function plot(labels, series, unit = "Papers") {
     ),
     y = (n) => 207 - (165 * n) / max,
     tick = Math.ceil(labels.length / (w === 430 ? 5 : 10));
-  return `<div class="note">${esc(unit)} · ${series.map(([k], i) => `<span class="key" style="background:${colors[i % 4]}"></span>${esc(k)}`).join("")}</div><svg class="plot" viewBox="0 0 ${w} 248" role="img" aria-label="${esc(unit)} by year">${[0, 0.25, 0.5, 0.75, 1].map((a) => `<path stroke="#dce4ec" d="M60 ${y(a * max)}H${w - 18}"/><text x="54" y="${y(a * max) + 4}" text-anchor="end">${num(a * max)}</text>`).join("")}${labels.map((l, i) => (i === labels.length - 1 || (i % tick === 0 && labels.length - 1 - i >= tick * 0.62) ? `<text x="${x(i)}" y="231" text-anchor="middle">${l}</text>` : "")).join("")}${series.map(([k, v], j) => `<path stroke="${colors[j % 4]}" stroke-width="2.6" fill="none" d="${v.map((n, i) => (n == null ? "" : (v[i - 1] == null ? "M" : "L") + x(i) + " " + y(n))).join(" ")}"/>${v.map((n, i) => (n == null ? "" : `<circle cx="${x(i)}" cy="${y(n)}" r="3.5" fill="${colors[j % 4]}"><title>${labels[i]} · ${esc(k)} · ${num(n)}</title></circle>`)).join("")}`).join("")}</svg>`;
+  return `<div class="note">${esc(unit)} · ${series.map(([k], i) => `<span class="key" style="background:${seriesColor(i)}"></span>${esc(k)}`).join("")}</div><svg class="plot" viewBox="0 0 ${w} 248" role="img" aria-label="${esc(unit)} by year">${[0, 0.25, 0.5, 0.75, 1].map((a) => `<path stroke="#dce4ec" d="M60 ${y(a * max)}H${w - 18}"/><text x="54" y="${y(a * max) + 4}" text-anchor="end">${num(a * max)}</text>`).join("")}${labels.map((l, i) => (i === labels.length - 1 || (i % tick === 0 && labels.length - 1 - i >= tick * 0.62) ? `<text x="${x(i)}" y="231" text-anchor="middle">${l}</text>` : "")).join("")}${series.map(([k, v], j) => `<path stroke="${seriesColor(j)}" stroke-width="2.6" fill="none" d="${v.map((n, i) => (n == null ? "" : (v[i - 1] == null ? "M" : "L") + x(i) + " " + y(n))).join(" ")}"/>${v.map((n, i) => (n == null ? "" : `<circle cx="${x(i)}" cy="${y(n)}" r="3.5" fill="${seriesColor(j)}"><title>${labels[i]} · ${esc(k)} · ${num(n)}</title></circle>`)).join("")}`).join("")}</svg>`;
 }
 function rank() {
   for (const [, a] of group(
@@ -346,8 +350,8 @@ function trends(q) {
       venue(q) +
       range(q),
     stats([
-      ["In scope", num(base.length)],
-      ...sets.map((a, i) => [esc(terms[i]), num(a.length)]),
+      ["In scope", num(base.length), "var(--line)"],
+      ...sets.map((a, i) => [esc(terms[i]), num(a.length), seriesColor(i)]),
     ]) +
       box(
         "Share of papers",
