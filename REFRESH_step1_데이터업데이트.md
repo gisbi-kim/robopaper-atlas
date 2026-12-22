@@ -94,12 +94,16 @@ cd pipeline
 python step3_excel.py             # ../robopaper_atlas_all.xlsx
 cd .. && python pipeline/_split_by_venue.py && cd pipeline  # ../by_venue/*.xlsx
 python _make_word_book.py         # word_book.json / word_book.csv
-python _make_all_html.py          # ../explorer.html
+# 아래 원본·보정 파일 갱신 안내에 따라 입력을 먼저 준비합니다.
+node pack_explorer.mjs            # ../explorer.html과 ../explorer_data/fast/
+node pack_explorer.mjs --check
 python _make_by_year_html.py      # ../by_year.html
 python _make_xlsx_preview.py      # ../dataset_preview.html
 python _make_coauthor_network.py  # ../coauthor_network.{html,json}
 python _enrich_communities.py     # Leiden + TF-IDF → community 필드 주입
 ```
+
+**탐색기 배포본 갱신** — [README](README.md#탐색기-첫-로딩과-갱신)를 참고하세요. 기존 `_make_all_html.py`는 이전 버전의 화면으로 덮어쓰므로 별도 작업 사본에서 기본 데이터 생성에만 씁니다. 배포용 `explorer.html`의 `explorer-sources`에 원본과 최신 보정 스크립트를 순서대로 연결하고, 인용수 파일의 행 번호가 새 목록과 일치하는지 확인합니다. `pack_explorer.mjs`는 이 목록을 입력으로 사용합니다. 새 압축 파일과 HTML을 함께 배포하고 검색·공유 링크·워드클라우드를 검증합니다.
 
 > `_enrich_communities.py`는 `_make_coauthor_network.py`가 만든
 > `coauthor_network.json`을 in-place로 수정합니다. 반드시 네트워크 생성 **다음**에

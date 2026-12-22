@@ -1,6 +1,10 @@
 // Original labels are stable lookup keys. Preserve source text in data records.
 window.atlasLocales = {
   ko: {
+    "Loading papers…": "논문을 불러오는 중…",
+    "Loading abstract keywords…": "초록 키워드를 불러오는 중…",
+    "Could not load papers. Please reload the page.": "논문을 불러오지 못했어. 페이지를 새로고침해 봐.",
+    "Could not load keywords. Apply the filter again to retry.": "키워드를 불러오지 못했어. 필터를 다시 적용해 봐.",
     "No selected keyword": "선택한 키워드 없음",
     "Copied ✓": "복사 완료 ✓",
     "RoboPaper Atlas — 40+ years of robotics papers":

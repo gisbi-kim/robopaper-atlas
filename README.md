@@ -67,6 +67,19 @@ OpenAlex 인용수 3,614건과 초록 키워드 3,600건을 반영했습니다. 
 - 제목에 마우스 hover → **초록 미리보기 툴팁** (OpenAlex on-demand fetch)
 - 제목 클릭 → DOI 링크 새 탭으로 열기
 
+#### 탐색기 첫 로딩과 갱신
+
+기본 화면은 전체 집계, 인용수 상위 500편과 초록 키워드 상위 50개를 먼저 표시합니다. 전체 제목·저자 색인은 동시에 내려받습니다. 그동안 입력한 필터와 공유 링크는 색인이 준비되면 전체 논문에 적용합니다. 필터별 단어 구름에 필요한 별도 색인은 처음 필요할 때 한 번만 받습니다. 검색은 브라우저에서 처리하며, 초록 미리보기는 기존처럼 DOI로 OpenAlex에 요청할 수 있습니다.
+
+[탐색기](explorer.html)의 `explorer-sources`에 있는 원본 스크립트와 보정 파일을 갱신한 뒤 저장소 루트에서 실행합니다. 행 번호로 인용수를 연결하므로 **원본 순서를 유지**하세요. [빌드 스크립트](pipeline/pack_explorer.mjs)는 보정을 적용한 뒤 모든 논문의 필드, 출처와 기본 순위를 복원해 검증합니다.
+
+```bash
+node pipeline/pack_explorer.mjs
+node pipeline/pack_explorer.mjs --check
+```
+
+Node.js 24에서 검증했습니다. `explorer.html`과 [압축 데이터](explorer_data/fast/)의 새 파일을 함께 배포합니다. 로컬 파일로 직접 열거나 브라우저에서 gzip 스트림을 지원하지 않으면 원본 스크립트를 순서대로 읽어 초기 로딩이 더 걸립니다.
+
 ### 📈 [Papers by Year](by_year.html)
 연도별 venue별 편수 추이. Stacked / Grouped / Line 세 가지 뷰로 토글.
 
@@ -104,7 +117,7 @@ python refresh_recent.py 2019     # 2019~현재 DOI를 checkpoint에서 제거
 python step2_openalex.py          # 제거된 DOI만 재조회
 python step3_excel.py             # xlsx 재생성
 cd .. && python pipeline/_split_by_venue.py && cd pipeline  # venue별 xlsx
-python _make_all_html.py          # explorer.html
+node pack_explorer.mjs            # 배포용 탐색기 원본과 보정 파일 갱신 후 실행
 python _make_by_year_html.py      # by_year.html
 python _make_coauthor_network.py  # coauthor_network.html
 ```
@@ -173,11 +186,11 @@ python _make_word_book.py
 
 ### Step 5. HTML 시각화 생성
 ```bash
-python _make_all_html.py          # explorer.html — 전체 탐색기 (h-index, i10, 히스토그램, word cloud)
+node pack_explorer.mjs            # 배포용 탐색기 원본과 보정 파일 갱신 후 실행
 python _make_by_year_html.py      # by_year.html — 연도별 편수
 python _make_coauthor_network.py  # coauthor_network.html — 공저자 그래프
 ```
-`_make_all_html.py`는 `word_book.json`을 읽어 논문당 상위 15 단어를 탐색기에 임베드합니다. 각 `_make_*.py` 상단의 `VENUES_CFG` 한 곳만 편집하면 모든 UI/CSS/JS가 자동 재생성됩니다.
+`_make_all_html.py`는 이전 버전의 기본 표와 논문당 상위 15개 키워드 파일을 생성합니다. 최신 탐색기 화면과 이후 추가된 원본·보정 파일을 포함하지 않으므로 기본 자료를 처음부터 만들 때는 별도 작업 사본에서 실행합니다. 최신 `explorer.html`의 `explorer-sources`에 새 파일을 연결하고 인용수 행 번호를 확인한 뒤 압축본을 생성하세요.
 
 ## 데이터 스키마 (`papers` 시트 / CSV)
 

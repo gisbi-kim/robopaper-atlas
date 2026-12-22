@@ -3,8 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <title>Paper Explorer · RoboPaper Atlas</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" href="aprl/brand-theme.css" as="style">
+<link rel="preload" href="aprl/avatar.png" as="image">
+<!-- explorer build:start -->
+<script defer fetchpriority="high" src="explorer_data/fast/overview-d19857a596c2.js"></script>
+<script>const explorerFiles = {"index":["explorer_data/fast/names-5a07b24794be.gz","explorer_data/fast/papers0-c53009e5c272.gz","explorer_data/fast/papers1-83c4fab4b4aa.gz","explorer_data/fast/papers2-c48159c4d474.gz","explorer_data/fast/papers3-79594a284c70.gz"],"words":"explorer_data/fast/keywords-915b94bf56fe.gz"};</script>
+<!-- explorer build:end -->
+<script>
+async function readPacked(path) {
+  const response = await fetch(path, {priority: "low"});
+  if (!response.ok) throw new Error(path + ' HTTP ' + response.status);
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).json();
+}
+// Begin the full search index while the browser parses the UI.
+let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in window
+  ? Promise.all(explorerFiles.index.map(readPacked)).catch(() => null)
+  : null;
+</script>
+<script async id="charts-lib" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script async id="words-lib" src="https://cdn.jsdelivr.net/npm/wordcloud@1.2.2/src/wordcloud2.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 20px; background: #fafafa; color: #222; }
@@ -64,6 +84,7 @@
   .controls button:hover { background: #f4f4f4; }
   .controls .reset { color: #c33; }
 
+  .atlas-scroll { content-visibility: auto; contain-intrinsic-block-size: auto var(--table-height, 0px); }
   .result-info { font-size: 12px; color: #666; margin: 8px 0 10px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
@@ -154,8 +175,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
-<script defer src="aprl/locale.js"></script>
-<script defer src="aprl/atlas.js"></script>
+<script defer fetchpriority="high" src="aprl/locale.js?v=explorer-fast"></script>
+<script defer fetchpriority="high" src="aprl/atlas.js"></script>
 </head>
 <body data-page="explorer">
 
@@ -256,7 +277,7 @@
     <button id="btn-apply">Apply</button>
     <button id="btn-reset" class="reset">Reset</button>
   </div>
-  <div class="result-info" id="result-info"></div>
+  <div class="result-info" id="result-info" role="status">Loading papers…</div>
 </div>
 
 <div class="wrap" id="filter-b-wrap" style="display:none;">
@@ -468,6 +489,8 @@
   </div>
 </div>
 
+<!-- Canonical source order for offline fallback, the packer and Insights export. -->
+<template id="explorer-sources">
 <script src="explorer_data/all-0-6ad18ea9a5c2.js"></script>
 <script src="explorer_data/all-1-a86d87bc969e.js"></script>
 <script src="explorer_data/all-2-6beab9e87c2f.js"></script>
@@ -492,11 +515,9 @@
 <script src="explorer_data/ismar-2026-12-20.js"></script>
 <script src="explorer_data/issues-2026-12-22.js"></script>
 <script src="explorer_data/citations-2026-12-22.js"></script>
-<script>
-// columns: [venue, year, title, authors, cites, doi, venues_all]
-
-
-
+</template>
+<script id="explorer-model">
+// Shared by the browser and pipeline/pack_explorer.mjs.
 const KEYS = { venue: 0, year: 1, title: 2, authors: 3, cites: 4, doi: 5, pages: 7 };
 const YMIN = 1984, YMAX = 2026;
 
@@ -504,7 +525,9 @@ const VENUE_COLOR = {"ICRA": "#1f77b4", "IROS": "#ff7f0e", "RA-L": "#2ca02c", "T
 const VENUES      = ["ICRA", "IROS", "RA-L", "T-RO", "RSS", "IJRR", "Sci-Rob", "SoRo", "T-Mech", "T-FR", "RA-P", "T-ASE", "RAM", "CoRL", "iSpaRo", "SSRR", "HRI", "ISMAR", "Autonomous Robots", "Robotics and Autonomous Systems"];
 const VENUE_IDS   = {"ICRA": "icra", "IROS": "iros", "RA-L": "ral", "T-RO": "tro", "RSS": "rss", "IJRR": "ijrr", "Sci-Rob": "scirob", "SoRo": "soro", "T-Mech": "tmech", "T-FR": "tfr", "RA-P": "rap", "T-ASE": "tase", "RAM": "ram", "CoRL": "corl", "iSpaRo": "isparo", "SSRR": "ssrr", "HRI": "hri", "ISMAR": "ismar", "Autonomous Robots": "auro", "Robotics and Autonomous Systems": "ras"};  // venue label → id-suffix (e.g. 'RA-L' → 'ral')
 
+const recencyScores = new WeakMap();
 function paperRecencyScore(r) {
+  if (recencyScores.has(r)) return recencyScores.get(r);
   const displayYear = Number(r[1]) || 0;
   const doi = String(r[5] || '').toLowerCase();
   let doiYear = 0;
@@ -521,11 +544,14 @@ function paperRecencyScore(r) {
       if (Number.isFinite(n) && n > doiSeq) doiSeq = n;
     }
   }
-  return displayYear * 1e12 + doiYear * 1e8 + doiSeq;
+  const score = displayYear * 1e12 + doiYear * 1e8 + doiSeq;
+  recencyScores.set(r, score);
+  return score;
 }
 
+const collator = new Intl.Collator(undefined, { sensitivity: 'base' });
 function compareText(a, b) {
-  return String(a || '').localeCompare(String(b || ''), undefined, { sensitivity: 'base' });
+  return collator.compare(String(a || ''), String(b || ''));
 }
 
 function comparePapers(a, b, key, desc) {
@@ -537,7 +563,7 @@ function comparePapers(a, b, key, desc) {
     if (recencyDelta) return recencyDelta * dir;
     const citeDelta = (Number(a[4]) || 0) - (Number(b[4]) || 0);
     if (citeDelta) return citeDelta * dir;
-    return compareText(a[2], b[2]);
+    return compareText(a[2], b[2]) || (a.order || 0) - (b.order || 0);
   }
   const k = KEYS[key];
   const va = a[k], vb = b[k];
@@ -550,7 +576,7 @@ function comparePapers(a, b, key, desc) {
   }
   const yearDelta = (Number(a[1]) || 0) - (Number(b[1]) || 0);
   if (yearDelta) return yearDelta * -1;
-  return compareText(a[2], b[2]);
+  return compareText(a[2], b[2]) || (a.order || 0) - (b.order || 0);
 }
 
 function emptyVenueCounts() {
@@ -563,34 +589,6 @@ function allVenuesTrue() {
   for (const v of VENUES) m[v] = true;
   return m;
 }
-
-const state = {
-  yearFrom: YMIN, yearTo: YMAX,
-  venueFilter: allVenuesTrue(),
-  minCite: 0,
-  titleTerms: ['', '', ''],
-  titleOp: 'AND',
-  author: '',
-  sortKey: 'cites', sortDesc: true,
-  page: 1, pageSize: 500,
-  filtered: [],
-  compareMode: false,
-  shareYAxis: false,
-  filterB: {
-    yearFrom: YMIN, yearTo: YMAX,
-    venueFilter: allVenuesTrue(),
-    minCite: 0,
-    titleTerms: ['', '', ''],
-    titleOp: 'AND',
-    author: '',
-  },
-  filteredB: [],
-};
-
-let barChart, barChartB, overlayChart, lineChart, histChart;
-const filterCache = new Map();
-const statsCache = new Map();
-const FILTER_CACHE_LIMIT = 24;
 
 function hIndex(cites) {
   const s = cites.slice().sort((a, b) => b - a);
@@ -636,22 +634,181 @@ function buildHistBins(cites) {
   return { labels, counts };
 }
 
+function venueStats(filtered, topK) {
+  const sum = {}, count = {}, cites = {}, authorsTot = {}, pagesArr = {};
+  for (const v of VENUES) {
+    sum[v] = 0; count[v] = 0; cites[v] = []; authorsTot[v] = 0; pagesArr[v] = [];
+  }
+  for (const r of filtered) {
+    const v = r[0], c = r[4];
+    if (sum[v] === undefined) continue;
+    if (!r[9]) { sum[v] += c; cites[v].push(c); }
+    if (r[3]) count[v]++;
+    const nAuth = (r[3] || '').split(';').filter(s => s.trim()).length;
+    authorsTot[v] += nAuth;
+    const pn = r[7] || 0;
+    if (pn > 0) pagesArr[v].push(pn);
+  }
+  const avg = {}, avgAuth = {}, med = {}, hidx = {}, pagesAvg = {}, pagesSd = {};
+  for (const v of VENUES) {
+    const n = count[v];
+    avg[v]     = cites[v].length ? sum[v] / cites[v].length : 0;
+    avgAuth[v] = n ? authorsTot[v] / n : 0;
+    const pa = pagesArr[v];
+    if (pa.length) {
+      const m = pa.reduce((a, b) => a + b, 0) / pa.length;
+      const variance = pa.reduce((a, b) => a + (b - m) * (b - m), 0) / pa.length;
+      pagesAvg[v] = m;
+      pagesSd[v] = Math.sqrt(variance);
+    } else {
+      pagesAvg[v] = 0;
+      pagesSd[v] = 0;
+    }
+    // Median
+    const asc = cites[v].slice().sort((a, b) => a - b);
+    if (!asc.length) { med[v] = 0; }
+    else if (asc.length % 2) { med[v] = asc[(asc.length - 1) >> 1]; }
+    else { med[v] = (asc[asc.length / 2 - 1] + asc[asc.length / 2]) / 2; }
+    // h-index
+    const desc = cites[v].slice().sort((a, b) => b - a);
+    let h = 0;
+    for (let i = 0; i < desc.length; i++) {
+      if (desc[i] >= i + 1) h = i + 1; else break;
+    }
+    hidx[v] = h;
+  }
+  // Top-K composition
+  const sorted = filtered.filter(r => !r[9]).sort((a, b) => b[4] - a[4]).slice(0, topK);
+  const topN = {};
+  for (const v of VENUES) topN[v] = 0;
+  for (const r of sorted) if (topN[r[0]] !== undefined) topN[r[0]]++;
+  return { sum, avg, med, hidx, topN, topK: sorted.length, avgAuth, pagesAvg, pagesSd };
+}
+
+function summarize(f) {
+  const counts = emptyVenueCounts();
+  let maxC = 0, sumC = 0, citationCount = 0;
+  for (const r of f) {
+    if (counts[r[0]] !== undefined) counts[r[0]]++;
+    if (r[9]) continue;
+    citationCount++;
+    if (r[4] > maxC) maxC = r[4];
+    sumC += r[4];
+  }
+  return { counts, maxC, sumC, citationCount };
+}
+
+function countByYear(filteredArr) {
+  const counts = {};
+  for (const r of filteredArr) {
+    if (!counts[r[1]]) counts[r[1]] = emptyVenueCounts();
+    if (counts[r[1]][r[0]] !== undefined) counts[r[1]][r[0]]++;
+  }
+  return counts;
+}
+
+function citationStats(filtered) {
+  const cites = filtered.filter(r => !r[9]).map(r => r[4]);
+  if (!cites.length) return null;
+  const sorted = cites.slice().sort((a, b) => a - b);
+  const mean = cites.reduce((a, b) => a + b, 0) / cites.length;
+  return { h: hIndex(cites), i10: i10Index(cites), mean, median: median(sorted),
+    std: stdDev(cites, mean), bins: buildHistBins(cites) };
+}
+
+function unpackCatalog([names, ...chunks], total) {
+  const rows = new Array(total);
+  let count = 0;
+  for (const chunk of chunks) {
+    const {rank, venue, year, title, authors, cites, doi, also, pages, url, missing, track, source, ties} = chunk;
+    for (let i = 0; i < rank.length; i++) {
+      const v = venue[i];
+      const r = [v, year[i], title[i], authors[i].map(id => names[id]).join('; '),
+        cites[i], doi[i], also[i] || v, pages[i], url[i], missing[i], track[i]];
+      r.rank = rank[i];
+      r.order = ties[i] || 0;
+      if (rows[r.rank]) throw new Error('Duplicate rank in search index');
+      r.citationSource = source[i];
+      rows[r.rank] = r;
+      count++;
+    }
+  }
+  if (count !== total || rows.length !== total) throw new Error('Incomplete search index');
+  return rows;
+}
+
+function wordStats(filtered, vocab, wordsFor) {
+  const counts = new Array(vocab.length).fill(0);
+  let covered = 0;
+  for (const r of filtered) {
+    const words = wordsFor(r);
+    if (words) {
+      covered++;
+      for (const idx of words) counts[idx]++;
+    }
+  }
+  const pairs = [];
+  for (let i = 0; i < counts.length; i++) {
+    if (counts[i] > 0) pairs.push([vocab[i], counts[i]]);
+  }
+  pairs.sort((a, b) => b[1] - a[1]);
+  const top = pairs.slice(0, 50);
+  return { covered, top, unique: pairs.length };
+}
+</script>
+<script>
+const state = {
+  yearFrom: YMIN, yearTo: YMAX,
+  venueFilter: allVenuesTrue(),
+  minCite: 0,
+  titleTerms: ['', '', ''],
+  titleOp: 'AND',
+  author: '',
+  sortKey: 'cites', sortDesc: true,
+  page: 1, pageSize: 500,
+  filtered: [],
+  compareMode: false,
+  shareYAxis: false,
+  filterB: {
+    yearFrom: YMIN, yearTo: YMAX,
+    venueFilter: allVenuesTrue(),
+    minCite: 0,
+    titleTerms: ['', '', ''],
+    titleOp: 'AND',
+    author: '',
+  },
+  filteredB: [],
+};
+
+let barChart, barChartB, overlayChart, lineChart, histChart;
+const filterCache = new Map();
+const statsCache = new Map();
+const FILTER_CACHE_LIMIT = 24;
+
+// The complete catalog is already in default order. No partial result is searchable.
+let catalog = null;
+let overview;
+let indexFailed = false;
+let wordIndex;
+let wordRequest;
+let viewIsDefault = false;
+
 function computeFiltered(f) {
   const terms = f.titleTerms.map(t => t.trim().toLowerCase()).filter(t => t);
   const author = f.author.trim().toLowerCase();
   const useOr = f.titleOp === 'OR';
   const out = [];
-  for (let i = 0; i < ALL.length; i++) {
-    const r = ALL[i];
+  for (let i = 0; i < catalog.length; i++) {
+    const r = catalog[i];
     if (r[1] < f.yearFrom || r[1] > f.yearTo) continue;
     if (!f.venueFilter[r[0]]) continue;
     if (r[4] < f.minCite) continue;
     if (terms.length > 0) {
       const t = r[2].toLowerCase();
       const matches = term => term === 'journal 2026-12-22'
-        ? journalBatch20261222.has(r[5])
+        ? journalDOIs.has(r[5])
         : term === 'ram 33(4)'
-        ? r[0] === 'RAM' && ramDecember2026.has((r[5] || '').toLowerCase())
+        ? r[0] === 'RAM' && ramDOIs.has((r[5] || '').toLowerCase())
         : t.includes(term);
       if (useOr) {
         let hit = false;
@@ -697,35 +854,26 @@ function filterAndSort(resetPage = true) {
     filterCache.set(cacheKey, out);
   } else {
     out = computeFiltered(state);
-    out.sort((a, b) => comparePapers(a, b, state.sortKey, state.sortDesc));
+    if (state.sortKey !== 'cites' || !state.sortDesc) {
+      out.sort((a, b) => comparePapers(a, b, state.sortKey, state.sortDesc));
+    }
     rememberFiltered(cacheKey, out);
   }
   state.filtered = out;
   state.filteredKey = cacheKey;
   if (resetPage) state.page = 1;
-  if (state.compareMode) {
-    state.filteredB = computeFiltered(state.filterB);
-  }
+  if (state.compareMode) updateResultsB();
 }
 
-function renderStats() {
+function renderStats(total = state.filtered.length, readyStats = null) {
   const f = state.filtered;
   const key = state.filteredKey || '';
-  let stats = key ? statsCache.get(key) : null;
+  let stats = readyStats || statsCache.get(key);
   if (!stats) {
-    const counts = emptyVenueCounts();
-    let maxC = 0, sumC = 0, citationCount = 0;
-    for (const r of f) {
-      if (counts[r[0]] !== undefined) counts[r[0]]++;
-      if (r[9]) continue;
-      citationCount++;
-      if (r[4] > maxC) maxC = r[4];
-      sumC += r[4];
-    }
-    stats = { counts, maxC, sumC, citationCount };
+    stats = summarize(f);
     if (key) statsCache.set(key, stats);
   }
-  document.getElementById('c-total').textContent = f.length.toLocaleString();
+  document.getElementById('c-total').textContent = total.toLocaleString();
   for (const v of VENUES) {
     const el = document.getElementById('c-' + VENUE_IDS[v]);
     if (el) el.textContent = stats.counts[v].toLocaleString();
@@ -738,7 +886,7 @@ function renderStats() {
     document.getElementById('c-meancite').textContent = (stats.sumC / stats.citationCount).toFixed(1);
   }
   document.getElementById('result-info').textContent =
-    `Showing ${f.length.toLocaleString()} / ${ALL.length.toLocaleString()} papers`;
+    `Showing ${total.toLocaleString()} / ${overview.total.toLocaleString()} papers`;
 }
 
 function yearTotalMax(filteredArr) {
@@ -749,12 +897,7 @@ function yearTotalMax(filteredArr) {
   return m;
 }
 
-function drawBarChart(canvasId, filteredArr, which, yMax) {
-  const counts = {};
-  for (const r of filteredArr) {
-    if (!counts[r[1]]) counts[r[1]] = emptyVenueCounts();
-    if (counts[r[1]][r[0]] !== undefined) counts[r[1]][r[0]]++;
-  }
+function drawBarChart(canvasId, counts, which, yMax) {
   const years = [];
   for (let y = YMIN; y <= YMAX; y++) years.push(y);
   const datasets = VENUES.map(v => ({
@@ -816,13 +959,8 @@ function drawOverlayChart(yMax) {
   });
 }
 
-function drawLineChart(filteredArr) {
+function drawLineChart(counts) {
   // Per-venue lines on the same axes — easier to compare growth curves than the stack.
-  const counts = {};
-  for (const r of filteredArr) {
-    if (!counts[r[1]]) counts[r[1]] = {};
-    counts[r[1]][r[0]] = (counts[r[1]][r[0]] || 0) + 1;
-  }
   const years = [];
   for (let y = YMIN; y <= YMAX; y++) years.push(y);
   const datasets = VENUES.map(v => ({
@@ -856,14 +994,16 @@ function drawLineChart(filteredArr) {
 }
 
 function renderBarChart() {
+  if (!window.Chart || (!catalog && !viewIsDefault)) return;
+  const counts = viewIsDefault ? overview.years : countByYear(state.filtered);
   let yMax = null;
-  if (state.compareMode && state.shareYAxis) {
+  if (catalog && state.compareMode && state.shareYAxis) {
     yMax = Math.max(yearTotalMax(state.filtered), yearTotalMax(state.filteredB));
   }
-  drawBarChart('chart-bar', state.filtered, 'A', yMax);
-  drawLineChart(state.filtered);
-  if (state.compareMode) {
-    drawBarChart('chart-bar-b', state.filteredB, 'B', yMax);
+  drawBarChart('chart-bar', counts, 'A', yMax);
+  drawLineChart(counts);
+  if (catalog && state.compareMode) {
+    drawBarChart('chart-bar-b', countByYear(state.filteredB), 'B', yMax);
     drawOverlayChart(yMax);
   } else {
     if (barChartB) { barChartB.destroy(); barChartB = null; }
@@ -872,57 +1012,6 @@ function renderBarChart() {
 }
 
 let vtotChart, vavgChart, vmedChart, vhChart, vtopkChart, vauthChart, vpagesChart;
-
-function venueStats(filtered, topK) {
-  const sum = {}, count = {}, cites = {}, authorsTot = {}, pagesArr = {};
-  for (const v of VENUES) {
-    sum[v] = 0; count[v] = 0; cites[v] = []; authorsTot[v] = 0; pagesArr[v] = [];
-  }
-  for (const r of filtered) {
-    const v = r[0], c = r[4];
-    if (sum[v] === undefined) continue;
-    if (!r[9]) { sum[v] += c; cites[v].push(c); }
-    if (r[3]) count[v]++;
-    const nAuth = (r[3] || '').split(';').filter(s => s.trim()).length;
-    authorsTot[v] += nAuth;
-    const pn = r[7] || 0;
-    if (pn > 0) pagesArr[v].push(pn);
-  }
-  const avg = {}, avgAuth = {}, med = {}, hidx = {}, pagesAvg = {}, pagesSd = {};
-  for (const v of VENUES) {
-    const n = count[v];
-    avg[v]     = cites[v].length ? sum[v] / cites[v].length : 0;
-    avgAuth[v] = n ? authorsTot[v] / n : 0;
-    const pa = pagesArr[v];
-    if (pa.length) {
-      const m = pa.reduce((a, b) => a + b, 0) / pa.length;
-      const variance = pa.reduce((a, b) => a + (b - m) * (b - m), 0) / pa.length;
-      pagesAvg[v] = m;
-      pagesSd[v] = Math.sqrt(variance);
-    } else {
-      pagesAvg[v] = 0;
-      pagesSd[v] = 0;
-    }
-    // Median
-    const asc = cites[v].slice().sort((a, b) => a - b);
-    if (!asc.length) { med[v] = 0; }
-    else if (asc.length % 2) { med[v] = asc[(asc.length - 1) >> 1]; }
-    else { med[v] = (asc[asc.length / 2 - 1] + asc[asc.length / 2]) / 2; }
-    // h-index
-    const desc = cites[v].slice().sort((a, b) => b - a);
-    let h = 0;
-    for (let i = 0; i < desc.length; i++) {
-      if (desc[i] >= i + 1) h = i + 1; else break;
-    }
-    hidx[v] = h;
-  }
-  // Top-K composition
-  const sorted = filtered.filter(r => !r[9]).sort((a, b) => b[4] - a[4]).slice(0, topK);
-  const topN = {};
-  for (const v of VENUES) topN[v] = 0;
-  for (const r of sorted) if (topN[r[0]] !== undefined) topN[r[0]]++;
-  return { sum, avg, med, hidx, topN, topK: sorted.length, avgAuth, pagesAvg, pagesSd };
-}
 
 function _venueBar(data, xTitle, formatValue) {
   // data: object venue -> value. Sort venues by value descending.
@@ -993,8 +1082,10 @@ function _venueBarWithPin(meanData, sdData, xTitle, formatValue) {
 }
 
 function renderVenueComparison() {
+  if (!window.Chart || (!catalog && !viewIsDefault)) return;
   const topK = parseInt(document.getElementById('topk-select').value) || 100;
-  const s = venueStats(state.filtered, topK);
+  if (!catalog && topK !== 100) return;
+  const s = viewIsDefault && topK === 100 ? overview.venue : venueStats(state.filtered, topK);
   const f1 = (v) => Number(v).toFixed(1);
 
   if (vtotChart)  vtotChart.destroy();
@@ -1022,17 +1113,15 @@ function renderVenueCell(r) {
   const primary = r[0];
   const all = (r[6] || '').split(',').filter(x => x && x !== primary);
   let s = `<span class="${venueClass(primary)}">${primary}</span>`;
-  if (primary === 'RAM' && ramDecember2026.has((r[5] || '').toLowerCase())) {
+  if (primary === 'RAM' && ramDOIs.has((r[5] || '').toLowerCase())) {
     s += ' <a class="venue-also" href="?v=ram&amp;q=RAM+33%284%29" title="View December 2026 issue">33(4)</a>';
   }
-  if ((primary === 'HRI' || primary === 'ISMAR' || journalBatch20261222.has(r[5])) && r[10]) s += ` <span class="venue-also">${escapeHtml(r[10])}</span>`;
+  if ((primary === 'HRI' || primary === 'ISMAR' || journalDOIs.has(r[5])) && r[10]) s += ` <span class="venue-also">${escapeHtml(r[10])}</span>`;
   if (all.length) s += ` <span class="venue-also">+${all.join(',')}</span>`;
   return s;
 }
 
-function renderTable() {
-  const f = state.filtered;
-  const total = f.length;
+function renderTable(f = state.filtered, total = f.length) {
   const pages = Math.max(1, Math.ceil(total / state.pageSize));
   if (state.page > pages) state.page = pages;
   const start = (state.page - 1) * state.pageSize;
@@ -1063,7 +1152,9 @@ function renderTable() {
       + `</tr>`
     );
   }
-  document.getElementById('tbody').innerHTML = rows.join('');
+  const tbody = document.getElementById('tbody');
+  tbody.closest('.atlas-scroll').style.setProperty('--table-height', (40 + rows.length * 54) + 'px');
+  tbody.innerHTML = rows.join('');
   document.getElementById('page-info').textContent = total === 0
     ? '0 / 0'
     : `${(start + 1).toLocaleString()} ~ ${end.toLocaleString()} / ${total.toLocaleString()} (p.${state.page}/${pages})`;
@@ -1090,23 +1181,22 @@ function escapeHtml(s) {
 function escapeAttr(s) { return escapeHtml(s); }
 
 function renderCitationStats() {
-  const cites = state.filtered.filter(r => !r[9]).map(r => r[4]);
+  const stats = viewIsDefault ? overview.citations : citationStats(state.filtered);
   const setText = (id, v) => { document.getElementById(id).textContent = v; };
-  if (cites.length === 0) {
+  if (!stats) {
     setText('stat-h', '-'); setText('stat-i10', '-');
     setText('stat-mean', '-'); setText('stat-median', '-'); setText('stat-std', '-');
     if (histChart) { histChart.destroy(); histChart = null; }
     return;
   }
-  const sorted = cites.slice().sort((a, b) => a - b);
-  const mean = cites.reduce((a, b) => a + b, 0) / cites.length;
-  setText('stat-h', hIndex(cites).toLocaleString());
-  setText('stat-i10', i10Index(cites).toLocaleString());
-  setText('stat-mean', mean.toFixed(1));
-  setText('stat-median', median(sorted).toLocaleString());
-  setText('stat-std', stdDev(cites, mean).toFixed(1));
+  setText('stat-h', stats.h.toLocaleString());
+  setText('stat-i10', stats.i10.toLocaleString());
+  setText('stat-mean', stats.mean.toFixed(1));
+  setText('stat-median', stats.median.toLocaleString());
+  setText('stat-std', stats.std.toFixed(1));
 
-  const { labels, counts } = buildHistBins(cites);
+  if (!window.Chart) return;
+  const { labels, counts } = stats.bins;
   if (histChart) histChart.destroy();
   histChart = new Chart(document.getElementById('chart-hist'), {
     type: 'bar',
@@ -1134,34 +1224,30 @@ function addTitleFilterWord(word) {
 }
 
 function renderWordCloud() {
+  if (!overview || (!catalog && !viewIsDefault)) return;
   const container = document.getElementById('wordcloud');
   const note = document.getElementById('wc-note');
   container.innerHTML = '';
-
-  if (!WB_VOCAB || WB_VOCAB.length === 0) {
-    note.textContent = 'Word book not loaded. Run _make_word_book.py and regenerate this page.';
+  const total = viewIsDefault ? overview.total : state.filtered.length;
+  if (!viewIsDefault && total && !wordIndex) {
+    note.textContent = 'Loading abstract keywords…';
+    if (!wordRequest) {
+      wordRequest = readPacked(explorerFiles.words).then(([vocab, words]) => {
+        wordIndex = { vocab, wordsFor: r => words[r.rank] };
+        renderWordCloud(); // Always use the latest filter, including a reset.
+      }).catch(() => {
+        wordRequest = null;
+        if (!viewIsDefault) note.textContent = 'Could not load keywords. Apply the filter again to retry.';
+      });
+    }
     return;
   }
-  const counts = new Array(WB_VOCAB.length).fill(0);
-  let covered = 0;
-  for (const r of state.filtered) {
-    const doi = r[5] || r[8];
-    const words = WB_PAPERS[doi];
-    if (words) {
-      covered++;
-      for (const idx of words) counts[idx]++;
-    }
-  }
-  const pairs = [];
-  for (let i = 0; i < counts.length; i++) {
-    if (counts[i] > 0) pairs.push([WB_VOCAB[i], counts[i]]);
-  }
-  pairs.sort((a, b) => b[1] - a[1]);
-  const top = pairs.slice(0, 50);
-
+  const {covered, top, unique} = viewIsDefault ? overview.words : total
+    ? wordStats(state.filtered, wordIndex.vocab, wordIndex.wordsFor)
+    : {covered: 0, top: []};
   if (covered === 0 || top.length === 0) {
     container.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:13px;">No abstracts available for this filter</div>';
-    note.textContent = `${state.filtered.length.toLocaleString()} papers · 0 with indexed abstracts`;
+    note.textContent = `${total.toLocaleString()} papers · 0 with indexed abstracts`;
     return;
   }
 
@@ -1187,48 +1273,42 @@ function renderWordCloud() {
       click: (item) => addTitleFilterWord(item[0]),
     });
   }
-  note.textContent = `${state.filtered.length.toLocaleString()} papers · ${covered.toLocaleString()} with abstracts · top ${top.length} of ${pairs.length.toLocaleString()} unique terms · click a word to add to title filter`;
+  note.textContent = `${total.toLocaleString()} papers · ${covered.toLocaleString()} with abstracts · top ${top.length} of ${unique.toLocaleString()} unique terms · click a word to add to title filter`;
 }
 
-let wcDebounceTimer = null;
-let heavyRenderJob = null;
-function cancelHeavyRender() {
-  clearTimeout(wcDebounceTimer);
-  if (!heavyRenderJob) return;
-  if (heavyRenderJob.type === 'idle' && window.cancelIdleCallback) cancelIdleCallback(heavyRenderJob.id);
-  else clearTimeout(heavyRenderJob.id);
-  heavyRenderJob = null;
+let wcDebounceTimer;
+let previewShown = false;
+const defaultKey = filterCacheKey(state, 'cites', true);
+
+function showPending() {
+  previewShown = false;
+  document.getElementById('result-info').textContent = indexFailed
+    ? 'Could not load papers. Please reload the page.' : 'Loading papers…';
 }
-function scheduleHeavyRender() {
-  cancelHeavyRender();
-  const run = () => {
-    heavyRenderJob = null;
-    renderBarChart();
-    renderVenueComparison();
-    renderCitationStats();
-    clearTimeout(wcDebounceTimer);
-    wcDebounceTimer = setTimeout(renderWordCloud, 180);
-  };
-  heavyRenderJob = { type: 'timeout', id: setTimeout(run, 8000) };
-}
-function rerenderAll(resetPage = true, options = {}) {
-  cancelHeavyRender();
-  filterAndSort(resetPage);
-  renderStats();
-  renderTable();
-  if (options.deferHeavy) {
-    scheduleHeavyRender();
-    return;
-  }
+
+function renderCharts() {
+  if (!viewIsDefault && !catalog) return;
   renderBarChart();
   renderVenueComparison();
   renderCitationStats();
-  // Word cloud layout is the slowest — debounce so rapid filter clicks don't relayout repeatedly.
+}
+
+function rerenderAll(resetPage = true) {
+  if (resetPage) state.page = 1;
+  if (!catalog) {
+    showPending();
+    return;
+  }
+  filterAndSort(false);
+  viewIsDefault = state.filteredKey === defaultKey;
+  renderStats(state.filtered.length, viewIsDefault ? overview.summary : null);
+  renderTable();
+  renderCharts();
   clearTimeout(wcDebounceTimer);
   wcDebounceTimer = setTimeout(renderWordCloud, 180);
 }
 
-function applyFilters(resetPage = true, updateUrl = true, options = {}) {
+function applyFilters(resetPage = true, updateUrl = true) {
   if (typeof resetPage !== 'boolean') resetPage = true;
   const yf = parseInt(document.getElementById('f-year-from').value) || YMIN;
   const yt = parseInt(document.getElementById('f-year-to').value) || YMAX;
@@ -1245,7 +1325,7 @@ function applyFilters(resetPage = true, updateUrl = true, options = {}) {
   ];
   state.titleOp = document.getElementById('f-title-op').value;
   state.author = document.getElementById('f-author').value;
-  rerenderAll(resetPage, options);
+  rerenderAll(resetPage);
   if (updateUrl) syncURL();
 }
 
@@ -1362,7 +1442,14 @@ document.querySelectorAll('th[data-sort]').forEach(th => {
     const key = th.dataset.sort;
     if (state.sortKey === key) state.sortDesc = !state.sortDesc;
     else { state.sortKey = key; state.sortDesc = (key === 'cites' || key === 'year'); }
+    if (!catalog) {
+      state.page = 1;
+      showPending();
+      syncURL();
+      return;
+    }
     filterAndSort();
+    viewIsDefault = state.filteredKey === defaultKey;
     renderTable();
     renderVenueComparison();
     syncURL();
@@ -1404,14 +1491,22 @@ VENUES.forEach(v => {
   if (cb) cb.addEventListener('change', syncVenueCardStyles);
 });
 
-document.getElementById('page-first').onclick = () => { state.page = 1; renderTable(); syncURL(); };
-document.getElementById('page-prev').onclick = () => { state.page--; renderTable(); syncURL(); };
-document.getElementById('page-next').onclick = () => { state.page++; renderTable(); syncURL(); };
+function goToPage(page) {
+  state.page = Math.max(1, page);
+  if (catalog) renderTable();
+  else showPending();
+  syncURL();
+}
+document.getElementById('page-first').onclick = () => goToPage(1);
+document.getElementById('page-prev').onclick = () => goToPage(state.page - 1);
+document.getElementById('page-next').onclick = () => goToPage(state.page + 1);
 document.getElementById('page-last').onclick = () => {
-  state.page = Math.ceil(state.filtered.length / state.pageSize); renderTable(); syncURL();
+  const total = catalog ? state.filtered.length : overview?.total || 0;
+  goToPage(Math.ceil(total / state.pageSize));
 };
 document.getElementById('page-size').onchange = (e) => {
-  state.pageSize = parseInt(e.target.value); state.page = 1; renderTable(); syncURL();
+  state.pageSize = parseInt(e.target.value);
+  goToPage(1);
 };
 
 document.getElementById('btn-apply').onclick = applyFilters;
@@ -1435,7 +1530,7 @@ document.getElementById('topk-select').addEventListener('change', () => {
 });
 
 // --- Compare mode (filter B) ---
-function applyFiltersB(updateUrl = true) {
+function applyFiltersB(updateUrl = true, redraw = true) {
   const yf = parseInt(document.getElementById('f-year-from-b').value) || YMIN;
   const yt = parseInt(document.getElementById('f-year-to-b').value) || YMAX;
   state.filterB.yearFrom = Math.min(yf, yt);
@@ -1451,11 +1546,21 @@ function applyFiltersB(updateUrl = true) {
   ];
   state.filterB.titleOp = document.getElementById('f-title-op-b').value;
   state.filterB.author = document.getElementById('f-author-b').value;
+  if (!catalog) {
+    previewShown = false;
+    document.getElementById('result-info-b').textContent = 'Loading papers…';
+    if (updateUrl) syncURL();
+    return;
+  }
+  updateResultsB();
+  if (state.compareMode && redraw) renderBarChart();
+  if (state.compareMode && updateUrl) syncURL();
+}
+
+function updateResultsB() {
   state.filteredB = computeFiltered(state.filterB);
   document.getElementById('result-info-b').textContent =
-    `Showing ${state.filteredB.length.toLocaleString()} / ${ALL.length.toLocaleString()} papers`;
-  if (state.compareMode) renderBarChart();
-  if (state.compareMode && updateUrl) syncURL();
+    `Showing ${state.filteredB.length.toLocaleString()} / ${catalog.length.toLocaleString()} papers`;
 }
 
 function resetFiltersB() {
@@ -1500,7 +1605,7 @@ function setCompareMode(active, copyA = true, updateUrl = true) {
 
   if (active) {
     if (copyA) copyFilterAtoBInputs();
-    applyFiltersB(updateUrl);
+    applyFiltersB(false, false);
   }
   renderBarChart();
   if (updateUrl) syncURL();
@@ -1549,12 +1654,92 @@ if (reloaded) {
 } else {
   loadFromURL();
 }
-applyFilters(false, false);
-syncVenueCardStyles();
-syncURL();
+const abstractCache = new Map();
+let ramDOIs, journalDOIs;
+
+// Fallback for file://, older browsers and a missing compressed shard.
+// Keep execution order because the historical patches address rows by index.
+async function loadOriginals() {
+  const scripts = document.getElementById('explorer-sources').content.querySelectorAll('script');
+  await Promise.all(Array.from(scripts, source => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.async = false;
+    script.onload = resolve;
+    script.onerror = reject;
+    script.src = source.getAttribute('src');
+    document.head.append(script);
+  })));
+  if (!ALL.length || (overview && ALL.length !== overview.total)) throw new Error('Incomplete catalog');
+  ramDOIs = ramDecember2026;
+  journalDOIs = journalBatch20261222;
+  for (const [doi, text] of Object.entries(REFRESH_ABSTRACTS)) abstractCache.set(doi, text);
+  wordIndex = { vocab: WB_VOCAB, wordsFor: r => WB_PAPERS[r[5] || r[8]] };
+  ALL.forEach((r, i) => { r.order = i; });
+  return ALL.slice().sort((a, b) => comparePapers(a, b, 'cites', true));
+}
+
+async function startExplorer() {
+  overview = window.explorerOverview;
+  applyFilters(false, false);
+  syncVenueCardStyles();
+  syncURL();
+  const canPreview = overview && filterCacheKey(state, state.sortKey, state.sortDesc) === defaultKey
+    && state.page === 1 && state.pageSize <= overview.first.length && !state.compareMode
+    && document.getElementById('topk-select').value === '100';
+  if (overview) {
+    ramDOIs = new Set(overview.ram);
+    journalDOIs = new Set(overview.journal);
+    for (const [doi, text] of Object.entries(overview.abstracts)) abstractCache.set(doi, text);
+  }
+  if (canPreview) {
+    viewIsDefault = true;
+    for (const r of overview.first) r.citationSource = r.pop();
+    renderStats(overview.total, overview.summary);
+    renderTable(overview.first, overview.total);
+    renderCharts();
+    renderWordCloud();
+    previewShown = true;
+  }
+
+  const packed = await indexRequest;
+  indexRequest = null;
+  if (overview && packed) {
+    try {
+      catalog = unpackCatalog(packed, overview.total);
+    } catch (error) {
+      console.warn('Using original Atlas data', error);
+    }
+  }
+  if (!catalog) {
+    catalog = await loadOriginals();
+    if (!overview) {
+      overview = { total: catalog.length, summary: summarize(catalog), years: countByYear(catalog),
+        venue: venueStats(catalog, 100), citations: citationStats(catalog),
+        words: wordStats(catalog, wordIndex.vocab, wordIndex.wordsFor) };
+    }
+  }
+  rememberFiltered(defaultKey, catalog);
+  if (previewShown && !state.compareMode && document.getElementById('topk-select').value === '100') {
+    // Keep existing DOM and pointer/scroll state when the preview is still current.
+    state.filtered = catalog;
+    state.filteredKey = defaultKey;
+  } else {
+    rerenderAll(false);
+    syncURL();
+  }
+}
+
+document.getElementById('charts-lib').addEventListener('load', renderCharts);
+document.getElementById('words-lib').addEventListener('load', renderWordCloud);
+document.addEventListener('DOMContentLoaded', () => {
+  startExplorer().catch(error => {
+    indexFailed = true;
+    showPending();
+    console.error('Explorer startup failed', error);
+  });
+});
 
 // --- Abstract tooltip on title hover (OpenAlex on-demand, cached) ---
-const abstractCache = new Map(Object.entries(REFRESH_ABSTRACTS));
 const journalCatalogs = {'Autonomous Robots': 'auro', 'Robotics and Autonomous Systems': 'ras'};
 const journalAbstractLoads = new Map();
 function loadJournalAbstracts(key) {
