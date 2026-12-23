@@ -18,7 +18,7 @@
   }
   .controls button.active { background: #1f77b4; color: #fff; border-color: #1f77b4; }
   .wrap { background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 16px; }
-  canvas { max-height: 520px; }
+  .chart-box { position: relative; height: clamp(440px, 58vh, 560px); }
   .summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 20px; }
   .card { min-width: 0; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; padding: 14px 18px; }
   .card .num { font-size: 24px; font-weight: 600; }
@@ -118,7 +118,7 @@
     <button id="btn-grouped">Grouped</button>
     <button id="btn-line">Line</button>
   </div>
-  <div class="wrap"><canvas id="chart"></canvas></div>
+  <div class="wrap"><div class="chart-box"><canvas id="chart"></canvas></div></div>
 </div>
 
 <div class="atlas-scroll" tabindex="0"><table>
