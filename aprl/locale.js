@@ -27,14 +27,11 @@ window.atlasLocales = {
     "33,469 researchers connected by 97,183 co-authored-paper edges. Search a name, jump to their node, and reveal 1st / 2nd / 3rd-degree collaborators.":
       "연구자 33,469명과 공저 관계 97,183쌍을 탐색해 봐. 이름을 검색하면 해당 연구자를 중심으로 1~3단계 협업 관계를 볼 수 있어.",
     "Robotics Paper Phylogeny": "로봇 논문 계통도",
-    "The original robotics-paper taxonomy / phylogeny browser used as the comparison vocabulary for the iSpaRo explorer.":
-      "iSpaRo 탐색기의 분류 기준이 된 로봇 연구 분야별 계통도야.",
+    "An interactive robotics-paper taxonomy and phylogeny browser across major robotics research subfields.":
+      "로봇 연구 분야별 기술 계통과 논문을 한눈에 살펴볼 수 있는 계통도야.",
     "SLAM Paper Phylogeny": "SLAM 논문 계통도",
     "A SLAM-focused paper taxonomy browser, organized around mapping, localization, front-end, back-end, and system-flow perspectives.":
       "지도 작성, 위치 추정, 프런트엔드, 백엔드와 전체 시스템 흐름을 기준으로 SLAM 논문을 탐색해 봐.",
-    "iSpaRo Taxonomy Explorer": "iSpaRo 분류 탐색기",
-    "A separate hosted explorer for 154 iSpaRo papers: technical taxonomy, curated reading groups, and color-coded abstract sentence roles.":
-      "iSpaRo 논문 154편을 기술 분류와 추천 읽기 목록으로 살펴볼 수 있어. 초록은 문장 역할별로 색을 구분했어.",
     "Conference Location Globe": "학회 개최지 지구본",
     "Where ICRA and IROS have been held — an interactive 3D globe of host cities, year by year.":
       "역대 ICRA와 IROS 개최 도시를 연도별로 보여주는 3D 지구본이야.",
