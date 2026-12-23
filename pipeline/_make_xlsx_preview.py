@@ -147,6 +147,7 @@ def main() -> None:
 </style>
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/rich-text.js"></script>
 <script defer src="aprl/locale.js"></script>
 <script defer src="aprl/atlas.js"></script>
 </head>

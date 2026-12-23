@@ -271,6 +271,7 @@ HTML = r"""<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/rich-text.js"></script>
 <script defer src="aprl/locale.js"></script>
 <script defer src="aprl/atlas.js"></script>
 </head>
@@ -847,9 +848,10 @@ canvas.addEventListener('mousemove', (e) => {
     }
     // Top 3 most-cited papers
     if (n.top && n.top.length) {
+      const fmt = s => window.AtlasRichText ? window.AtlasRichText.format(s) : escHtml(s);
       ttTop.innerHTML = '<b>Top cited papers:</b>'
         + n.top.map(p =>
-            `<span class="pap">• ${escHtml(p.t)} <span class="mc">(${p.y}, ${p.c.toLocaleString()} cites)</span></span>`
+            `<span class="pap">• ${fmt(p.t)} <span class="mc">(${p.y}, ${p.c.toLocaleString()} cites)</span></span>`
           ).join('');
       ttTop.style.display = '';
     } else {

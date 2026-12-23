@@ -16,6 +16,8 @@ const $ = (s) => document.querySelector(s),
           "'": "&#39;",
         })[c],
     ),
+  rich = (s) => (window.AtlasRichText ? window.AtlasRichText.format(s) : esc(s)),
+  plain = (s) => (window.AtlasRichText ? window.AtlasRichText.plain(s) : String(s ?? "")),
   norm = (s) =>
     s
       .toLowerCase()
@@ -124,6 +126,8 @@ const label = (a, v) => `<label>${a}${v}</label>`,
     ),
   btn = (t, key, v, cls = "link") =>
     `<button type="button" class="${cls}" data-key="${key}" data-val="${esc(v)}">${esc(t)}</button>`,
+  titleBtn = (t, key, v, cls = "link") =>
+    `<button type="button" class="${cls}" data-key="${key}" data-val="${esc(v)}">${rich(t)}</button>`,
   box = (t, h) => `<section class="box"><h3>${t}</h3>${h}</section>`,
   stats = (xs) =>
     `<div class="stats">${xs.map(([k, v, accent]) => {
@@ -143,7 +147,7 @@ const bar = (n, d) =>
         ? p.u
         : "../explorer.html?q=" + encodeURIComponent(p.t.split(",")[0]),
   link = (p) =>
-    `<a href="${esc(url(p))}" target="_blank" rel="noopener">${esc(p.t)} ↗</a>`;
+    `<a href="${esc(url(p))}" target="_blank" rel="noopener">${rich(p.t)} ↗</a>`;
 function plot(labels, series, unit = "Papers") {
   const w = innerWidth < 620 ? 430 : 800,
     x = (i) => 62 + (i * (w - 86)) / Math.max(1, labels.length - 1),
@@ -194,7 +198,7 @@ function paperTable(a) {
       "Percentile",
     ],
     a.map((p) => [
-      btn(p.t, "paper", p.i) +
+      titleBtn(p.t, "paper", p.i) +
         `<small>${esc(p.a.slice(0, 115))}${p.a.length > 115 ? "…" : ""}</small>`,
       esc(p.v),
       p.y,
@@ -1067,7 +1071,7 @@ function historyView(q) {
           a
             .slice(0, 150)
             .map(([p, b, n, d, s]) => [
-              btn(p.t, "paper", p.i) + `<small>${esc(p.v)} · ${p.y}</small>`,
+              titleBtn(p.t, "paper", p.i) + `<small>${esc(p.v)} · ${p.y}</small>`,
               s,
               b,
               n,
@@ -1105,7 +1109,7 @@ function annual(w) {
   );
 }
 const lineCard = (p) =>
-  `<article>${btn(p.t, "line", p.i)}<small>${p.y} · ${esc(p.v)} · ${num(p.c)} cites</small></article>`;
+  `<article>${titleBtn(p.t, "line", p.i)}<small>${p.y} · ${esc(p.v)} · ${num(p.c)} cites</small></article>`;
 function genealogy(q) {
   let t = q.q ?? "Scan Context",
     s = norm(t),
@@ -1175,7 +1179,7 @@ async function live(p) {
       let hit = D.get((x.doi || "").toLowerCase().split("doi.org/").pop());
       return hit
         ? lineCard(hit)
-        : `<article><a target="_blank" rel="noopener" href="https://openalex.org/${encodeURIComponent(x.id.split("/").pop())}">${esc(x.title)} ↗</a><small>${x.publication_year} · ${num(x.cited_by_count)} citations</small></article>`;
+        : `<article><a target="_blank" rel="noopener" href="https://openalex.org/${encodeURIComponent(x.id.split("/").pop())}">${rich(x.title)} ↗</a><small>${x.publication_year} · ${num(x.cited_by_count)} citations</small></article>`;
     };
     const column = (r, i) =>
       `<div><h3>${i ? "Citing works" : "References"} · ${num(i ? w.cited_by_count : w.referenced_works.length)}</h3>${r.status === "fulfilled" ? r.value.results.map(card).join("") || "No results." : "Live list unavailable. " + esc(r.reason.message)}</div>`;
@@ -1295,8 +1299,8 @@ function monthly(q) {
           ["Title", "Journal", "Vol / issue", "Deposited"],
           selected.map(([d, [v, t, date, iss]]) => [
             D.has(d)
-              ? btn(t, "paper", D.get(d).i)
-              : `<a target="_blank" rel="noopener" href="https://doi.org/${esc(encodeURI(d))}">${esc(t)} ↗</a>`,
+              ? titleBtn(t, "paper", D.get(d).i)
+              : `<a target="_blank" rel="noopener" href="https://doi.org/${esc(encodeURI(d))}">${rich(t)} ↗</a>`,
             esc(v),
             esc(iss || "Online"),
             esc(date),
@@ -1589,7 +1593,7 @@ async function boot() {
   prev = o;
   historyData = [{ date: "2026-12-22", data: s }];
   P = a.concat(b).map(([v, y, t, a, c, d, vs, u, source, batch, extra], i) => {
-    let txt = norm(t);
+    let txt = norm(plain(t));
     return {
       i,
       v,
@@ -1677,8 +1681,8 @@ async function contextLinks(p) {
               if (!x?.title) return "";
               let p = D.get((x.externalIds?.DOI || "").toLowerCase()),
                 link = p
-                  ? btn(p.t, "line", p.i)
-                  : `<a href="https://www.semanticscholar.org/paper/${encodeURIComponent(x.paperId)}" target="_blank" rel="noopener">${esc(x.title)}</a>`;
+                  ? titleBtn(p.t, "line", p.i)
+                  : `<a href="https://www.semanticscholar.org/paper/${encodeURIComponent(x.paperId)}" target="_blank" rel="noopener">${rich(x.title)}</a>`;
               return `<article>${link}<small>${esc(x.year)} · ${esc(item.intents?.join(", ") || "Intent unknown")} ${item.isInfluential ? " · Influential" : ""}</small></article>`;
             })
             .join("") +

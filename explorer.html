@@ -167,6 +167,7 @@ let indexRequest = location.protocol !== 'file:' && 'DecompressionStream' in win
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
+<script defer fetchpriority="high" src="aprl/rich-text.js"></script>
 <script defer fetchpriority="high" src="aprl/locale.js?v=venue-groups"></script>
 <script defer fetchpriority="high" src="aprl/atlas.js"></script>
 <style>
@@ -850,11 +851,20 @@ function computeFiltered(f) {
     if (r[4] < f.minCite) continue;
     if (terms.length > 0) {
       const t = r[2].toLowerCase();
-      const matches = term => term === 'journal 2026-12-22'
-        ? journalDOIs.has(r[5])
-        : term === 'ram 33(4)'
-        ? r[0] === 'RAM' && ramDOIs.has((r[5] || '').toLowerCase())
-        : t.includes(term);
+      let plainTitle = null;
+      const matches = term => {
+        if (term === 'journal 2026-12-22') return journalDOIs.has(r[5]);
+        if (term === 'ram 33(4)') return r[0] === 'RAM' && ramDOIs.has((r[5] || '').toLowerCase());
+        if (t.includes(term)) return true;
+        if (window.AtlasRichText && /[$\\<&]/.test(r[2])) {
+          if (plainTitle === null) {
+            if (r._plainTitle === undefined) r._plainTitle = window.AtlasRichText.plain(r[2]).toLowerCase();
+            plainTitle = r._plainTitle;
+          }
+          return plainTitle.includes(term);
+        }
+        return false;
+      };
       if (useOr) {
         let hit = false;
         for (const term of terms) { if (matches(term)) { hit = true; break; } }
@@ -1198,9 +1208,10 @@ function renderTable(f = state.filtered, total = f.length) {
   const rows = [];
   for (let i = start; i < end; i++) {
     const r = f[i];
+    const titleHtml = formatRich(r[2]);
     const title = r[5]
-      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
-      : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>` : escapeHtml(r[2]);
+      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${titleHtml}</a>`
+      : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${titleHtml}</a>` : titleHtml;
     const authorsHtml = r[3]
       ? r[3].split(';').map(a => {
           const name = a.trim();
@@ -1247,6 +1258,9 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function escapeAttr(s) { return escapeHtml(s); }
+function formatRich(s) {
+  return window.AtlasRichText ? window.AtlasRichText.format(s) : escapeHtml(s);
+}
 
 function renderCitationStats() {
   const stats = viewIsDefault ? overview.citations : citationStats(state.filtered);
@@ -1931,7 +1945,7 @@ function renderAbstract(abs, rect) {
     return;
   }
   const MAX = 650;
-  const truncated = abs.length > MAX ? escapeHtml(abs.slice(0, MAX)) + '…' : escapeHtml(abs);
+  const truncated = abs.length > MAX ? formatRich(abs.slice(0, MAX)) + '…' : formatRich(abs);
   showTooltip(`<div class="tt-head">Abstract</div>${truncated}`, rect);
 }
 

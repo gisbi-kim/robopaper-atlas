@@ -156,7 +156,7 @@
   }
   const source = new WeakMap();
   const skip =
-    'script,style,noscript,svg,canvas,code,.formula,.langs,#tbody,#rows,#wordcloud span,#wc,.tt-name,.name,[data-key="name"],[data-key="watch"],.flow article button,button.link[data-key="paper"],a[href^="https://doi.org/"],a[href^="https://scholar.google.com/"],.note:has(>.key),[translate="no"]';
+    'script,style,noscript,svg,canvas,code,.formula,.katex,.atlas-math,.langs,#tbody,#rows,#wordcloud span,#wc,.tt-name,.name,[data-key="name"],[data-key="watch"],.flow article button,button.link[data-key="paper"],a[href^="https://doi.org/"],a[href^="https://scholar.google.com/"],.note:has(>.key),[translate="no"]';
   function update(n) {
     let x = n.parentElement;
     if (
@@ -305,4 +305,7 @@
     subtree: true,
     characterData: true,
   });
+  if (page === "dataset" && window.AtlasRichText) {
+    window.AtlasRichText.enhanceDatasetTables();
+  }
 })();

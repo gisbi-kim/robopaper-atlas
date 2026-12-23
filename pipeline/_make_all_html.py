@@ -357,6 +357,7 @@ __VENUE_TEXT_CSS__  .venue-also { color: #888; font-weight: 400; font-size: 10px
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="aprl/avatar.png">
 <link rel="stylesheet" href="aprl/atlas.css">
+<script defer src="aprl/rich-text.js"></script>
 <script defer src="aprl/locale.js"></script>
 <script defer src="aprl/atlas.js"></script>
 </head>
@@ -1153,9 +1154,10 @@ function renderTable() {
   const rows = [];
   for (let i = start; i < end; i++) {
     const r = f[i];
+    const titleHtml = formatRich(r[2]);
     const title = r[5]
-      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>`
-      : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${escapeHtml(r[2])}</a>` : escapeHtml(r[2]);
+      ? `<a href="https://doi.org/${r[5]}" data-doi="${r[5]}" data-venue="${escapeAttr(r[0])}" target="_blank" rel="noopener">${titleHtml}</a>`
+      : r[8] ? `<a href="${escapeAttr(r[8])}" target="_blank" rel="noopener">${titleHtml}</a>` : titleHtml;
     const authorsHtml = r[3]
       ? r[3].split(';').map(a => {
           const name = a.trim();
@@ -1200,6 +1202,9 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function escapeAttr(s) { return escapeHtml(s); }
+function formatRich(s) {
+  return window.AtlasRichText ? window.AtlasRichText.format(s) : escapeHtml(s);
+}
 
 function renderCitationStats() {
   const cites = state.filtered.filter(r => !r[9]).map(r => r[4]);
@@ -1732,7 +1737,7 @@ function renderAbstract(abs, rect) {
     return;
   }
   const MAX = 650;
-  const truncated = abs.length > MAX ? escapeHtml(abs.slice(0, MAX)) + '…' : escapeHtml(abs);
+  const truncated = abs.length > MAX ? formatRich(abs.slice(0, MAX)) + '…' : formatRich(abs);
   showTooltip(`<div class="tt-head">Abstract</div>${truncated}`, rect);
 }
 

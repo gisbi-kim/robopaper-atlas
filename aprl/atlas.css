@@ -799,3 +799,47 @@ body #info.collapsed h1 {
 body #info input::placeholder {
   color: #c1d0e8;
 }
+.atlas-math {
+  font-style: normal;
+  white-space: nowrap;
+}
+.atlas-math .katex {
+  font-size: 1.05em;
+  line-height: 1.2;
+}
+.atlas-math .katex-mathml {
+  position: absolute;
+  clip: rect(1px, 1px, 1px, 1px);
+  padding: 0;
+  border: 0;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+.atlas-tt {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.94em;
+}
+.atlas-sqrt {
+  border-top: 1px solid currentColor;
+  padding-top: 0.04em;
+}
+#tbody td sub,
+#tbody td sup,
+#abstract-tooltip sub,
+#abstract-tooltip sup,
+#tooltip .pap sub,
+#tooltip .pap sup,
+#panel table sub,
+#panel table sup,
+#panel .flow sub,
+#panel .flow sup,
+#detail h2 sub,
+#detail h2 sup,
+#rows td sub,
+#rows td sup,
+[data-page="dataset"] td sub,
+[data-page="dataset"] td sup {
+  font-size: 0.76em;
+  line-height: 0;
+}
