@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="arm" x2=".85" y2="1">
+      <stop stop-color="#ffc669"/><stop offset=".65" stop-color="#ff9439"/><stop offset="1" stop-color="#f97529"/>
+    </linearGradient>
+    <g id="leaf">
+      <rect x="-9" y="-11" width="18" height="22" rx="3" fill="#fff" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M-4-5h6" stroke="currentColor" stroke-width="3"/>
+      <path d="M-4 1h8m-8 4h6" stroke="#a3b5ce" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <ellipse cx="78" cy="85" rx="42" ry="4" fill="#b85e24" opacity=".15"/>
+  <g stroke="#ec9558" stroke-width="2.3">
+    <path d="M141 48h45m-24 0V26q0-6 6-6h18m-24 28v22q0 6 6 6h18"/>
+    <circle cx="162" cy="48" r="3.6" fill="#fff"/>
+  </g>
+  <use href="#leaf" x="195" y="20" color="#fb8a36"/>
+  <use href="#leaf" x="195" y="48" color="#4488da"/>
+  <use href="#leaf" x="195" y="76" color="#fb8a36"/>
+  <rect x="135" y="42" width="11" height="12" rx="2" fill="#518ceb"/>
+  <g stroke="#354568" stroke-width="3">
+    <path d="M122 31v8m-9 6 9-6 8 6m-17 0v9l5 4m12-13v9l-5 4"/>
+    <path d="M57 79v-8q0-6 6-6h26q6 0 6 6v8" fill="#394e6f"/>
+  </g>
+  <g stroke="#ab5427" stroke-width="1.7">
+    <path d="m66 66-16-34 17-6 20 30Z" fill="url(#arm)"/>
+    <path d="M56 21 99 11q7-1 11 4l15 10-8 11-17-9-38 14Z" fill="url(#arm)"/>
+    <path d="M63 62a14 14 0 0 1 28 0v7H63Z" fill="url(#arm)"/>
+    <circle cx="59" cy="31" r="12" fill="url(#arm)"/>
+    <path d="m52 77h48l5 7H47Z" fill="url(#arm)"/>
+  </g>
+  <path d="m73 25 22-6M61 46l5 10" stroke="#ffde9b" stroke-width="3"/>
+  <g fill="#384d71" stroke="#ffedcc" stroke-width="2.5">
+    <circle cx="59" cy="31" r="6.5"/><circle cx="77" cy="61" r="6.5"/>
+    <circle cx="102" cy="19" r="5"/><circle cx="122" cy="30" r="6"/>
+  </g>
+</svg>

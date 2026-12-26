@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="violet" x2=".6" y2="1">
+      <stop stop-color="#9c7afd"/><stop offset="1" stop-color="#5738c7"/>
+    </linearGradient>
+    <g id="person" fill="white">
+      <circle cy="-4" r="5.5"/>
+      <path d="M-10 9a10.2 8 0 0 1 20 0Q0 15-10 9"/>
+    </g>
+  </defs>
+  <g stroke="#b2a2ed" stroke-width="1.5">
+    <path d="m28 53 37-26 32-14 23 37 25-35 34 14 30 31-43 12-31 12-15-34-29 30-28-11-35-16M65 27l-2 42 34-56 48 2 21 57 13-43M91 80l44 4m31-12 32 12M65 27 41 14"/>
+    <path d="m65 27 55 23 59-21M63 69l57-19 46 22" stroke="#8665de" stroke-width="2.8"/>
+  </g>
+  <g fill="#a790eb" stroke="white" stroke-width="1.5">
+    <circle cx="28" cy="53" r="4"/><circle cx="41" cy="14" r="3"/>
+    <circle cx="97" cy="13" r="5"/><circle cx="145" cy="15" r="4"/>
+    <circle cx="209" cy="60" r="5"/><circle cx="198" cy="84" r="3"/>
+    <circle cx="91" cy="80" r="4"/><circle cx="135" cy="84" r="4"/>
+  </g>
+  <g stroke="white" stroke-width="2.5">
+    <circle cx="65" cy="27" r="15" fill="#9272e7"/>
+    <circle cx="63" cy="69" r="12" fill="#36b5bb"/>
+    <circle cx="179" cy="29" r="13" fill="#ff9964"/>
+    <circle cx="166" cy="72" r="14" fill="#9272e7"/>
+    <circle cx="120" cy="50" r="22" fill="url(#violet)"/>
+  </g>
+  <use href="#person" transform="translate(120 50) scale(1.25)"/>
+  <use href="#person" transform="translate(65 27) scale(.8)"/>
+  <use href="#person" transform="translate(63 69) scale(.62)"/>
+  <use href="#person" transform="translate(179 29) scale(.67)"/>
+  <use href="#person" transform="translate(166 72) scale(.74)"/>
+</svg>

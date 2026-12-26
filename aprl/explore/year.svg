@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="bars" x2="0" y2="1">
+      <stop stop-color="#39d8c7"/><stop offset="1" stop-color="#099ead"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#78bbce" stroke-width="1.2" opacity=".52" stroke-dasharray="2 4">
+    <path d="M43 25h155M43 44h155M43 63h155"/>
+  </g>
+  <g fill="url(#bars)">
+    <rect x="52" y="63" width="15" height="18" rx="3"/>
+    <rect x="76" y="51" width="15" height="30" rx="3"/>
+    <rect x="100" y="55" width="15" height="26" rx="3"/>
+    <rect x="124" y="36" width="15" height="45" rx="3"/>
+    <rect x="148" y="42" width="15" height="39" rx="3"/>
+    <rect x="172" y="24" width="15" height="57" rx="3"/>
+  </g>
+  <path d="M52 81v-9h15v9m9 0V62h15v19m9 0V67h15v14m9 0V52h15v29m9 0V61h15v20m9 0V45h15v36" fill="#1f79d4"/>
+  <path d="M52 72h15m9-10h15m9 5h15m9-15h15m9 9h15m9-16h15" stroke="#eaffff" stroke-width="1.4"/>
+  <path d="M43 18v64h156" stroke="#5584a9" stroke-width="2"/>
+  <path d="m59 52 24-13 24 5 24-19 24 6 24-18" stroke="#ff8c32" stroke-width="3"/>
+  <g fill="white" stroke="#ff8c32" stroke-width="2.5">
+    <circle cx="59" cy="52" r="3.5"/><circle cx="83" cy="39" r="3.5"/>
+    <circle cx="107" cy="44" r="3.5"/><circle cx="131" cy="25" r="3.5"/>
+    <circle cx="155" cy="31" r="3.5"/><circle cx="179" cy="13" r="4"/>
+  </g>
+</svg>

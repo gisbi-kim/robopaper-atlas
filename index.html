@@ -50,7 +50,7 @@
 
   h2 { font-size: 20px; margin: 40px 0 12px; }
   .cards {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 14px;
   }
   .card {
@@ -107,6 +107,45 @@
 <link rel="stylesheet" href="aprl/atlas.css">
 <script defer src="aprl/locale.js"></script>
 <script defer src="aprl/atlas.js"></script>
+<style>
+  /* Illustrated headers belong only to the Explore links on the landing page. */
+  body .cards .card {
+    --inset: 19px;
+    padding: 0 var(--inset) 17px;
+    overflow: hidden;
+  }
+  .card-art {
+    margin: 0 calc(-1 * var(--inset)) 4px;
+    background: linear-gradient(180deg, var(--tint), transparent);
+    position: relative;
+  }
+  .card-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #264e8b22 0.9px, transparent 1px) center / 12px 12px;
+    mask-image: linear-gradient(180deg, #000, transparent);
+  }
+  .card-art img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100px;
+    object-fit: contain;
+    margin-top: 6px;
+  }
+  body .cards .title {
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  html:lang(en) .cards .card .title { font-size: 17px; }
+  body .cards .desc { margin-bottom: 7px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card-art img { transition: transform .2s ease; }
+    .card:is(:hover, :focus-visible) .card-art img { transform: scale(1.055); }
+  }
+</style>
 </head>
 <body data-page="home">
 
@@ -127,36 +166,57 @@
 <h2>Explore</h2>
 <div class="cards">
   <a class="card primary" href="explorer.html">
+    <div class="card-art" style="--tint: #dbeaff">
+      <img src="aprl/explore/search.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">Full Explorer <span class="pill">MAIN</span></div>
     <div class="desc">All 114k+ papers. Filter by year / venue / min-citations, search title & author, sort any column, paginate. Hover a title to preview its abstract.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="by_year.html">
+    <div class="card-art" style="--tint: #def7fb">
+      <img src="aprl/explore/year.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">Papers by Year</div>
     <div class="desc">Annual paper counts per venue. Stacked, grouped, and line views — see the rise of RA-L, the steady growth of ICRA/IROS.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="coauthor_network.html">
+    <div class="card-art" style="--tint: #eee8ff">
+      <img src="aprl/explore/network.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">Co-author Network</div>
     <div class="desc">33,469 researchers connected by 97,183 co-authored-paper edges. Search a name, jump to their node, and reveal 1st / 2nd / 3rd-degree collaborators.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="https://gisbi-kim.github.io/robotics-paper-phylogeny/" target="_blank" rel="noopener">
+    <div class="card-art" style="--tint: #ffefda">
+      <img src="aprl/explore/robotics.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">Robotics Paper Phylogeny <span style="font-size:11px; color:#999; font-weight:400;">↗</span></div>
     <div class="desc">An interactive robotics-paper taxonomy and phylogeny browser across major robotics research subfields.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="https://gisbi-kim.github.io/slam-paper-phylogeny/" target="_blank" rel="noopener">
+    <div class="card-art" style="--tint: #dcf7ef">
+      <img src="aprl/explore/slam.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">SLAM Paper Phylogeny <span style="font-size:11px; color:#999; font-weight:400;">↗</span></div>
     <div class="desc">A SLAM-focused paper taxonomy browser, organized around mapping, localization, front-end, back-end, and system-flow perspectives.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="https://gisbi-kim.github.io/icra-iros-globe/src/icra_iros_globe.html" target="_blank" rel="noopener">
+    <div class="card-art" style="--tint: #dceeff">
+      <img src="aprl/explore/globe.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">Conference Location Globe <span style="font-size:11px; color:#999; font-weight:400;">↗</span></div>
     <div class="desc">Where ICRA and IROS have been held — an interactive 3D globe of host cities, year by year.</div>
     <div class="arrow">Open →</div>
   </a>
   <a class="card" href="https://gisbi-kim.github.io/cvmlpaper-atlas/" target="_blank" rel="noopener">
+    <div class="card-art" style="--tint: #f6e7fc">
+      <img src="aprl/explore/vision.svg" alt="" width="240" height="96" draggable="false">
+    </div>
     <div class="title">CVML Paper Atlas <span style="font-size:11px; color:#999; font-weight:400;">↗</span></div>
     <div class="desc">A sibling atlas for computer vision and machine learning papers, built as a companion literature explorer.</div>
     <div class="arrow">Open →</div>

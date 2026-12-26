@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="field" x2=".8" y2="1">
+      <stop stop-color="#dcd5ff"/><stop offset="1" stop-color="#ffe4ef"/>
+    </linearGradient>
+    <linearGradient id="fur" x2=".1" y2="1">
+      <stop stop-color="#ffb451"/><stop offset="1" stop-color="#ff9145"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#a986da" stroke-width="1.45">
+    <path d="M123 48h19l29-30 28 15-28 15 28 15-28 15-29-30 29 0m-29-23 29-7v60l-29-7 29-23-29-23 29 53m-29-7 29-53 28 45m-28 15 28-45" opacity=".75"/>
+    <path d="M119 48h23l29-30 28 15" stroke="#9154db" stroke-width="2.5"/>
+  </g>
+  <g stroke="#fff" stroke-width="1.6">
+    <g fill="#ac7de8">
+      <circle cx="142" cy="25" r="5"/><circle cx="142" cy="71" r="5"/>
+      <circle cx="171" cy="48" r="5.5"/><circle cx="171" cy="78" r="5.5"/><circle cx="199" cy="63" r="6"/>
+    </g>
+    <circle cx="142" cy="48" r="6" fill="#8047cd"/><circle cx="171" cy="18" r="6" fill="#8047cd"/>
+    <circle cx="199" cy="33" r="7" fill="#ef5694"/>
+  </g>
+  <rect x="40" y="15" width="80" height="66" rx="6" fill="url(#field)" stroke="white" stroke-width="3"/>
+  <path d="M40 32V16h16m48 0h16v16m0 33v16h-16m-48 0H40V65" stroke="#8f4fd7" stroke-width="3.4"/>
+  <path d="M55 49 56 26l16 9q9-3 16 0l16-9 1 23q7 22-25 23T55 49Z" fill="url(#fur)" stroke="#ba582a" stroke-width="1.6"/>
+  <path d="m60 34 7 4-7 5Zm40 0-7 4 7 5Z" fill="#fd7e6a"/>
+  <path d="m74 35 1 4m5-5v7m6-6-1 4" stroke="#d76628" stroke-width="2.8"/>
+  <path d="M61 64q4-10 14-8l5 2 5-2q10-2 14 8-17 15-38 0Z" fill="#fff3d9"/>
+  <g fill="#33294a">
+    <ellipse cx="68" cy="51" rx="3" ry="4"/><ellipse cx="92" cy="51" rx="3" ry="4"/>
+    <path d="M76 56h8l-4 4Z"/>
+  </g>
+  <path d="M80 60q-3 6-7 2m7-2q3 6 7 2M61 57l-11-1m11 5-10 2m48-6 11-1m-11 5 10 2" stroke="#653b39" stroke-width="1.4"/>
+  <g fill="white" stroke="#9354d9" stroke-width="2">
+    <path d="M37 13h6v6h-6zm80 0h6v6h-6zM37 78h6v6h-6zm80 0h6v6h-6z"/>
+  </g>
+</svg>
